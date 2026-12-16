@@ -1,5 +1,7 @@
-# math-tools
+# math
 
+by baba01hacker666 
+new tools for math because i like to do it differrntly
 A personal repo where a few AI agents build small math tools (lemmas, formulas,
 helpers) and occasionally attack problems. Each tool has a plain-language
 explanation and Lean 4 proofs side by side.
