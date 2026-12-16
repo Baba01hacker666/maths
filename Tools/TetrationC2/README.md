@@ -17,10 +17,18 @@ On the slope quadratic, `C2SlopeCond b L a1` is equivalent to
 `quadPoly b L a1 = 0`; the identity
 `quadDisc = (2 A x₀ + B)² - 4 A quadPoly(x₀)` holds; and when `A < 0`, `B > 0`,
 `C < 0`, and `quadDisc > 0`, the explicit root
-`physSlope = (-B + √quadDisc)/(2A)` is the unique physical branch. For the
-lower logarithmic branch, the value and first two derivatives match `tet6` at
-`y = -1`, and the branch has the claimed first and second derivatives wherever
-`f` is twice differentiable and nonzero.
+`physSlope = (-B + √quadDisc)/(2A)` is the unique physical branch.
+
+**The discriminant is proved positive for every base `b > exp (1 / exp 1)`,**
+that is for every base for which the construction is defined at all:
+`quadDisc_pos_of_base : Real.exp (1 / Real.exp 1) < b → 0 < quadDisc b (Real.log b)`.
+Consequently `physSlope_is_physical_of_all` states, without any side
+condition, that `physSlope b (Real.log b)` is the physical branch for every
+such base.
+
+For the lower logarithmic branch, the value and first two derivatives match
+`tet6` at `y = -1`, and the branch has the claimed first and second derivatives
+wherever `f` is twice differentiable and nonzero.
 
 ## The math
 Integer tetration is defined by `^0 b = 1` and `^(n+1) b = b ^ (^n b)`. To extend
@@ -43,16 +51,38 @@ and the two C² seams
 Eliminating `a₂, …, a₆` leaves a quadratic condition on `a₁`. The Lean code
 collects it as `quadPoly b L a1 = 0` with coefficients `quadA`, `quadB`,
 `quadC`, and proves that this is exactly `C2SlopeCond`. For every base
-`b > exp(1 / exp 1)` it now proves the coefficient signs `quadA < 0`,
+`b > exp(1 / exp 1)` it proves the coefficient signs `quadA < 0`,
 `quadB > 0`, `quadC < 0`. The discriminant identity
 `Δ = (2 A x₀ + B)² - 4 A Q(x₀)` reduces `Δ > 0` to finding a point where
-`Q(x₀) > 0` when `A < 0`; that strict witness lemma is proved, though a
-concrete witness valid on the whole range is still open. For `log b ≥ 4` the
-discriminant is proved positive by a size estimate: `B > b² L⁴`,
-`|A| < 4 b L⁴`, `|C| < (9/2) b² L³`, and `b L > 72` give
-`B² > b⁴ L⁸ > 72 b³ L⁷ > 4 |A| |C|`. Under `A < 0`, `B > 0`, `C < 0`, and
-`Δ > 0`, the smaller root `physSlope` is proved to be the physical branch, and
-the physical-branch predicate is proved to determine the slope uniquely.
+`Q(x₀) > 0` when `A < 0`, and the strict witness lemma `quadDisc_pos_of_witness`
+makes that reduction formal. The witness is chosen in three pieces.
+
+* **Large range `L ≥ 4`.** A size estimate: `B > b² L⁴`, `|A| < 4 b L⁴`,
+  `|C| < (9/2) b² L³`, and `b L > 72` give
+  `B² > b⁴ L⁸ > 72 b³ L⁷ > 4 |A| |C|`.
+* **Compact range `1/3 ≤ L ≤ 9/4`.** The witness `x₀ = 2` is used. Here
+  `2 * quadPoly b L 2 = quadPolyTwo b L = 256 L² + 4 - b L P(L) - b² L³ (9 - 4 L)`
+  with `P(L) = 32 L³ - 136 L² + 176 L - 39`, and `P(L) ≥ 0` on `[1/3, 9/4]`
+  (proved by `slopeQuadP_nonneg`), so `quadPolyTwo` decreases with `b` and a
+  rational upper bound `B ≥ exp L` suffices. The interval `[1/3, 9/4]` is split
+  into the seven rational regimes
+  `[1/3,3/4]`, `[3/4,10/7]`, `[10/7,12/7]`, `[12/7,15/8]`, `[15/8,2]`,
+  `[2,21/10]`, `[21/10,9/4]`; on each one `quadPolyTwo B L` is expanded at the
+  left endpoint and bounded below by an exact rational number (the weakest
+  bound is `18194003/2401000 ≈ 7.578`). The exponential bounds needed are
+  proved from `Real.exp_bound'` (a six-term Taylor bound) and the decimal
+  estimate `exp 1 < 2.7182818286`.
+* **Middle range `9/4 ≤ L ≤ 4`.** The witness `x₀ = 9 / (2 L)` is used. There the
+  `b²` term of the quadratic cancels and
+  `4 L * quadPoly b L (9 / (2 L)) = R(L) + b L Q(L)` with
+  `R(L) = 1056 L² + 360 L - 306` and `Q(L) = 96 L³ - 204 L² - 129 L + 81`.
+  `R` is increasing, `Q` is increasing on `[9/4, 4]` with `Q(9/4) = -297/2` and
+  `Q(253/100) > 0`, and `exp (253/100) ≤ 13`; these give positivity.
+
+All the estimates are exact rational arithmetic. The numbers are reproduced by
+`scripts/plan_regimes.py`, `scripts/emit_regimes.py` (which generates the seven
+regime theorems) and `scripts/verify_identities.py` (which re-checks every
+identity used by the Lean proofs).
 
 Upward, the generator is extended by the recursive shift
 `S_{n+1}(y) = exp(L * S_n(y))`. The Lean code proves that values and first two
@@ -74,6 +104,15 @@ splicing branches with matching derivatives. The global piecewise function
 - Large-`L` discriminant: `exp_two_gt_seven`, `exp_four_gt_fortyNine`,
   `quadB_gt_leading`, `quadA_bound_large`, `quadC_bound_large`,
   `quadDisc_pos_of_large`, `physSlope_is_physical_of_large`
+- Compact-range discriminant: `exp_le_taylor6`, `exp_one_le_d9`,
+  `exp_two_le_d9sq`, `exp_le_three_quarters`, `exp_le_ten_sevenths`,
+  `exp_le_twelve_sevenths`, `exp_le_fifteen_eighths`, `exp_le_two`,
+  `exp_le_twentyone_tenths`, `exp_le_nine_quarters`, `exp_le_two_fiftythree`,
+  `slopeQuadP_nonneg`, `quadPolyTwo_mono`, `quadPolyTwo_pos_of_expansion`,
+  `quadPolyTwo_pos_of_expansion_nonneg`, `quadPolyTwo_pos_r1` …
+  `quadPolyTwo_pos_r7`, `quadPolyTwo_pos_of_log_small`, `slopeQuadQ_mono`,
+  `slopeQuadR_mono`, `quadPoly_pos_witness9`, `quadDisc_pos_of_base`,
+  `physSlope_is_physical_of_all`
 - Global scaffolding: `GlobalRegularity.hasDerivAt_piecewise_of_glue`,
   `GlobalRegularity.lower_seam_C0`, `lower_seam_C1`, `lower_seam_C2`,
   `lowerLogExt_hasDerivAt`, `lowerLogExtDeriv_hasDerivAt`, the `tetShift_*`
@@ -81,7 +120,10 @@ splicing branches with matching derivatives. The global piecewise function
   `tetGlobal_of_gt_one`
 - Source write-ups: `1.md` (original construction and benchmarks) and `2.md`
   (benchmark audit, slope-quadratic plan, global-extension plan)
-- Numerical audit: `python3 scripts/check_benchmarks.py`
+- Numerical audit: `python3 scripts/check_benchmarks.py` (benchmarks) and
+  `python3 scripts/check_tet6_pos.py` (positivity of the generator)
+- `scratch/exp_api.lean`: compiled scratch file that pins down the exact
+  Mathlib lemma names, argument orders and proof shapes used above
 
 ## How to use it
 ```lean
@@ -91,6 +133,8 @@ import Tools.TetrationC2.Proofs
 #check Tools.TetrationC2.tower_glue
 #check Tools.TetrationC2.physSlope_is_physical
 #check Tools.TetrationC2.quad_signs_of_base
+#check Tools.TetrationC2.quadDisc_pos_of_base
+#check Tools.TetrationC2.physSlope_is_physical_of_all
 #check Tools.TetrationC2.GlobalRegularity.lower_seam_C2
 ```
 
@@ -99,22 +143,25 @@ import Tools.TetrationC2.Proofs
   `a4 ≈ 2.3981537`, `f(0.5) ≈ 2.060306`, `b^f(0.5) ≈ 114.896224`, seam
   residual `≈ 0.021853`. The prose of `2.md` quotes slightly different last
   digits; its own embedded script agrees with the values above.
-- `quadA < 0`, `quadB > 0`, `quadC < 0` are proved for all `b > e^(1/e)`.
-  Positivity of the discriminant is proved for `log b ≥ 4`; numerical checks
-  show `Δ > 0` on a grid of bases from `e^(1/e)` to `1e12`, but the remaining
-  compact range `1/e < log b < 4` is not proved yet.
+- `quadA < 0`, `quadB > 0`, `quadC < 0` are proved for all `b > e^(1/e)`, and
+  `quadDisc > 0` is proved for all `b > e^(1/e)` as well.
+- **The generator is not positive on the whole fundamental interval for large
+  bases.** With the physical slope, `scripts/check_tet6_pos.py` finds that
+  `tet6` is increasing on `[-1, 1]` (hence nonnegative, with `tet6(-1) = 0`) for
+  bases up to about `b = 100`, but for larger bases the generator dips below
+  zero inside `(-1, 1)`: the critical base is near `b ≈ 105` (numerically
+  `L ≈ 4.66`), and at `b = 150` the minimum of `tet6` on `[-1, 1]` is about
+  `-0.02`. The lower logarithmic branch `log (f(y + 1)) / L` is therefore only
+  real for bases below that threshold, unless the generator is modified. This
+  is evidence only, not a Lean theorem.
 - The comparison with Kneser tetration in `1.md` is evidence only; it is not
   formalized here.
 
 ## Open bits
-- Prove `quadDisc > 0` for all `b > e^(1/e)`. The range `log b ≥ 4` is done.
-  For `1/e < log b < 4` it suffices to exhibit a witness with `quadPoly > 0`;
-  `quadDisc_pos_of_witness` reduces `Δ > 0` to that one step. `x₀ = 2` works
-  numerically on `1 / e < L < 4` (minimum about `16.5` at `L = 1/e`), but the
-  compact-interval bounds are not formalized. The sketch in `2.md` uses
-  interval estimates not yet formalized.
-- Prove positivity of `tet6` on `(-1, 1]`, so that the logarithmic branch is
-  C² on `(-2, -1]`.
+- Prove `0 < tet6 b L a1 y` on `(-1, 1]` (for the bases where it holds, see
+  above), so that the logarithmic branch is C² on `(-2, -1]`. The numerical
+  evidence suggests restricting to `b ≤ 100`; the estimates on `tet6'` are
+  still to be formalized.
 - Instantiate the gluing lemma at `y = -1` and at every integer boundary to
   prove `ContDiffOn ℝ 2 (tetGlobal (tet6 b L a1) L) (Set.Ioi (-2))`.
 - Formalize the numerical benchmarks and their error bounds.
