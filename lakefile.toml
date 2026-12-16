@@ -1,0 +1,21 @@
+name = "MathTools"
+defaultTargets = ["Shared", "Tools", "Problems"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "Shared"
+globs = ["Shared.+"]
+
+[[lean_lib]]
+name = "Tools"
+globs = ["Tools.+"]
+
+[[lean_lib]]
+name = "Problems"
+globs = ["Problems.+"]
