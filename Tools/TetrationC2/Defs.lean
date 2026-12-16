@@ -10,7 +10,10 @@ initial slope `a₁`; `C2SlopeCond` is the quadratic compatibility condition tha
 makes the two C² seams consistent.
 
 The recursive tower shifts `tetShift`, `tetShiftDeriv`, and `tetShiftDeriv2`
-extend the generator upward by `exp (L * ·)`.
+extend the generator upward by `exp (L * ·)`.  The slope quadratic
+`quadPoly`/`quadDisc` collects the compatibility condition, and the
+`GlobalRegularity` namespace adds the lower logarithmic branch and the
+piecewise global extension `tetGlobal`.
 -/
 
 namespace Tools.TetrationC2
@@ -75,6 +78,41 @@ def C2SeamsStatement : Prop :=
     tet6Deriv2 b L a1 1 =
       b * L ^ 2 * (tet6Deriv b L a1 0) ^ 2 + b * L * tet6Deriv2 b L a1 0
 
+/-! ### The slope quadratic and its physical branch -/
+
+/-- Coefficient `A` of the compatibility quadratic `A a₁² + B a₁ + C = 0`
+obtained by collecting the terms of `C2SlopeCond`. -/
+noncomputable def quadA (b L : ℝ) : ℝ :=
+  (1 - 4 * L) * (1 + b * L ^ 3) - (1 - b * L ^ 2)
+
+/-- Coefficient `B` of the compatibility quadratic. -/
+noncomputable def quadB (b L : ℝ) : ℝ :=
+  -(1 - 4 * L) * (7 + 16 * L + 7 * b * L ^ 2) -
+    (1 - b * L ^ 2) * (b * L ^ 2 - 8 * L - 8)
+
+/-- Coefficient `C` of the compatibility quadratic. -/
+noncomputable def quadC (b L : ℝ) : ℝ :=
+  (1 - 4 * L) * (15 * b * L) - (1 - b * L ^ 2) * (3 * L * (16 - 3 * b) / 2)
+
+/-- The compatibility condition written as a quadratic polynomial in `a₁`. -/
+noncomputable def quadPoly (b L a1 : ℝ) : ℝ :=
+  quadA b L * a1 ^ 2 + quadB b L * a1 + quadC b L
+
+/-- Discriminant `Δ = B² - 4 A C` of the compatibility quadratic. -/
+noncomputable def quadDisc (b L : ℝ) : ℝ :=
+  (quadB b L) ^ 2 - 4 * quadA b L * quadC b L
+
+/-- The explicit smaller root `(-B + √Δ) / (2A)`.  When `A < 0` this is the
+smaller of the two roots, and for the tetration bases it is the physical slope. -/
+noncomputable def physSlope (b L : ℝ) : ℝ :=
+  (-quadB b L + Real.sqrt (quadDisc b L)) / (2 * quadA b L)
+
+/-- Algebraic characterization of the physical branch: a root of the quadratic
+that is positive and lies left of the vertex (`2 A a₁ + B > 0`), i.e. the
+smaller of the two roots when `A < 0`. -/
+def IsPhysicalBranch (b L a1 : ℝ) : Prop :=
+  quadPoly b L a1 = 0 ∧ 0 < a1 ∧ 0 < 2 * quadA b L * a1 + quadB b L
+
 /-- `tet6` and `tet6Deriv` have the expected first and second derivatives. -/
 def DerivativeStatement : Prop :=
   ∀ b L a1 : ℝ,
@@ -115,5 +153,59 @@ def TowerGlueStatement : Prop :=
   (∀ b L a1 : ℝ, 0 < b → L = Real.log b → L ≠ 0 →
     1 - b * L ^ 2 ≠ 0 → C2SlopeCond b L a1 →
     ∀ n : ℕ, tetShiftDeriv2 b L a1 (n + 1) 0 = tetShiftDeriv2 b L a1 n 1)
+
+/-! ### Global extension scaffolding
+
+The definitions below set up the piecewise global extension on `(-2, ∞)`:
+a lower logarithmic branch on `(-2, -1)`, the generator on `[-1, 1]`, and
+recursive exponential shifts above `1`.  Proving that the spliced function is
+globally C² is left as the main open step; see `README.md`.
+-/
+
+namespace GlobalRegularity
+
+/-- Lower logarithmic branch `g₋₁(y) = log(f(y + 1)) / L` on `(-2, -1]`. -/
+noncomputable def lowerLogExt (f : ℝ → ℝ) (L y : ℝ) : ℝ :=
+  Real.log (f (y + 1)) / L
+
+/-- First derivative of the lower logarithmic branch. -/
+noncomputable def lowerLogExtDeriv (f f' : ℝ → ℝ) (L y : ℝ) : ℝ :=
+  f' (y + 1) / (L * f (y + 1))
+
+/-- Second derivative of the lower logarithmic branch. -/
+noncomputable def lowerLogExtDeriv2 (f f' f'' : ℝ → ℝ) (L y : ℝ) : ℝ :=
+  (f'' (y + 1) * f (y + 1) - (f' (y + 1)) ^ 2) / (L * (f (y + 1)) ^ 2)
+
+/-- Generic recursive tower shift: `tetShift f L n y` iterates
+`y ↦ exp (L * y)` `n` times over `f`. -/
+noncomputable def tetShift (f : ℝ → ℝ) (L : ℝ) : ℕ → ℝ → ℝ
+  | 0, y => f y
+  | n + 1, y => Real.exp (L * tetShift f L n y)
+
+/-- Recursive first derivative of the generic tower shift. -/
+noncomputable def tetShiftDeriv (f f' : ℝ → ℝ) (L : ℝ) : ℕ → ℝ → ℝ
+  | 0, y => f' y
+  | n + 1, y => Real.exp (L * tetShift f L n y) * (L * tetShiftDeriv f f' L n y)
+
+/-- Recursive second derivative of the generic tower shift. -/
+noncomputable def tetShiftDeriv2 (f f' f'' : ℝ → ℝ) (L : ℝ) : ℕ → ℝ → ℝ
+  | 0, y => f'' y
+  | n + 1, y =>
+      Real.exp (L * tetShift f L n y) *
+        (L ^ 2 * (tetShiftDeriv f f' L n y) ^ 2 + L * tetShiftDeriv2 f f' f'' L n y)
+
+/-- Global piecewise extension `F_b : ℝ → ℝ`, intended on `(-2, ∞)`:
+the lower logarithm on `(-2, -1)`, the generator on `[-1, 1]`, and recursive
+shifts above `1`. -/
+noncomputable def tetGlobal (f : ℝ → ℝ) (L y : ℝ) : ℝ :=
+  if y < -1 then
+    lowerLogExt f L y
+  else if y ≤ 1 then
+    f y
+  else
+    let n : ℕ := Int.toNat ⌊y⌋
+    tetShift f L n (y - (n : ℝ))
+
+end GlobalRegularity
 
 end Tools.TetrationC2

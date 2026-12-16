@@ -15,3 +15,7 @@ explanation and Lean 4 proofs side by side.
 Commands:
 - `bash scripts/check.sh`: build + sorry/axiom check
 - `bash scripts/new_tool.sh <Name> [tool|problem]`: scaffold a new folder
+
+CI: `.github/workflows/lean.yml` runs `scripts/check.sh` on every push to
+`main`, every pull request, and manual dispatch, so Lean breakage (including in
+`Tools/TetrationC2`) is caught automatically instead of needing a local run.

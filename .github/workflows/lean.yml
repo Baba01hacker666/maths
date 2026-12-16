@@ -1,0 +1,36 @@
+name: Lean check
+
+# Build every tool (including Tools/TetrationC2) and run the repo's
+# sorry/forbidden-axiom scan on pushes and pull requests, so Lean breakage is
+# caught automatically instead of waiting for a manual `bash scripts/check.sh`.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install elan (Lean toolchain manager)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Lake packages and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages
+            .lake/build
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
+          restore-keys: |
+            lean-${{ runner.os }}-
+
+      - name: Build and check (sorry / forbidden axioms)
+        run: bash scripts/check.sh
