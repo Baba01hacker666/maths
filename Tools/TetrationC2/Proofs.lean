@@ -631,7 +631,7 @@ lemma exp_le_two : Real.exp 2 ≤ 739/100 := by
 
 /-- `exp (21 : ℝ) / 10 ≤ 8167/1000`. -/
 lemma exp_le_twentyone_tenths : Real.exp ((21 : ℝ) / 10) ≤ 8167/1000 := by
-  have h1 := exp_two_le_d9sqexp_one_le_d9
+  have h1 := exp_two_le_d9sq
   have h2 := exp_le_taylor6 (((21 : ℝ) / 10 : ℝ) - 2) (by norm_num) (by norm_num)
   have h3 : Real.exp ((21 : ℝ) / 10) = Real.exp 1 * Real.exp (((21 : ℝ) / 10 : ℝ) - 2) := by
     rw [← Real.exp_add]
@@ -648,7 +648,7 @@ lemma exp_le_twentyone_tenths : Real.exp ((21 : ℝ) / 10) ≤ 8167/1000 := by
 
 /-- `exp (9 : ℝ) / 4 ≤ 1186/125`. -/
 lemma exp_le_nine_quarters : Real.exp ((9 : ℝ) / 4) ≤ 1186/125 := by
-  have h1 := exp_two_le_d9sqexp_one_le_d9
+  have h1 := exp_two_le_d9sq
   have h2 := exp_le_taylor6 (((9 : ℝ) / 4 : ℝ) - 2) (by norm_num) (by norm_num)
   have h3 : Real.exp ((9 : ℝ) / 4) = Real.exp 1 * Real.exp (((9 : ℝ) / 4 : ℝ) - 2) := by
     rw [← Real.exp_add]
@@ -665,7 +665,7 @@ lemma exp_le_nine_quarters : Real.exp ((9 : ℝ) / 4) ≤ 1186/125 := by
 
 /-- `exp (253 : ℝ) / 100 ≤ 13`. -/
 lemma exp_le_two_fiftythree : Real.exp ((253 : ℝ) / 100) ≤ 13 := by
-  have h1 := exp_two_le_d9sqexp_one_le_d9
+  have h1 := exp_two_le_d9sq
   have h2 := exp_le_taylor6 (((253 : ℝ) / 100 : ℝ) - 2) (by norm_num) (by norm_num)
   have h3 : Real.exp ((253 : ℝ) / 100) = Real.exp 1 * Real.exp (((253 : ℝ) / 100 : ℝ) - 2) := by
     rw [← Real.exp_add]
@@ -701,23 +701,27 @@ lemma slopeQuadP_nonneg {L : ℝ} (h0 : (1 / 3 : ℝ) ≤ L) (h1 : L ≤ 9 / 4) 
       rw [h3'] at h2'
       norm_num at h2'
       exact h2'
-    have hcube : (L - 1) ^ 3 ≤ 0 := by
-      have h1' : (L - 1) ^ 3 = (L - 1) ^ 2 * (L - 1) := by ring
-      have h2' : (L - 1) ^ 2 * (L - 1) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) (by linarith)
+    have hu0 : (0 : ℝ) ≤ 1 - L := by linarith
+    have hu2 : (1 - L) * (1 - L) ≤ (2 / 3 : ℝ) * (2 / 3) :=
+      mul_self_le_mul_self hu0 (by linarith)
+    have hu3 : (1 - L) * (1 - L) * (1 - L) ≤ (2 / 3 : ℝ) * (2 / 3) * (2 / 3) :=
+      mul_le_mul hu2 (by linarith) hu0 (by norm_num)
+    have hcube : -(8 / 27 : ℝ) ≤ (L - 1) ^ 3 := by
+      have h1' : (L - 1) ^ 3 = -((1 - L) * (1 - L) * (1 - L)) := by ring
+      have h2' : (2 / 3 : ℝ) * (2 / 3) * (2 / 3) ≤ 8 / 27 := by norm_num
       rw [h1']
-      exact h2'
-    have hmain : 33 - 40 * (L - 1) ^ 2 + 32 * (L - 1) ^ 3
-        ≥ 33 - 40 * (4 / 9 : ℝ) := by
       linarith
-    have hconst : 0 < 33 - 40 * (4 / 9 : ℝ) := by norm_num
+    have hmain : 33 - 40 * (L - 1) ^ 2 + 32 * (L - 1) ^ 3
+        ≥ 33 - 40 * (4 / 9 : ℝ) - 32 * (8 / 27 : ℝ) := by
+      linarith
+    have hconst : 0 < 33 - 40 * (4 / 9 : ℝ) - 32 * (8 / 27 : ℝ) := by norm_num
     linarith
   · have ht0 : (0 : ℝ) ≤ L - 1 := by linarith
     have hid : 32 * (L - 1) ^ 3 - 40 * (L - 1) ^ 2 + 250 / 27
         = 32 * ((L - 1) - 5 / 6) ^ 2 * ((L - 1) + 5 / 12) := by ring
     have hpos : 0 ≤ 32 * ((L - 1) - 5 / 6) ^ 2 * ((L - 1) + 5 / 12) := by
       exact mul_nonneg (by positivity) (by linarith)
-    rw [hid] at hpos
+    rw [← hid] at hpos
     have hconst : 0 < 33 - 250 / 27 := by norm_num
     linarith
 
@@ -737,8 +741,10 @@ lemma quadPolyTwo_mono {b B L : ℝ} (hB : b ≤ B) (hL : 0 ≤ L)
       = (B - b) * (L * slopeQuadP L) + (B - b) * (B + b) * L ^ 3 * (9 - 4 * L) := by
     unfold quadPolyTwo slopeQuadP
     ring
-  rw [hid]
-  exact add_nonneg h5 h6
+  have hdiff : 0 ≤ quadPolyTwo b L - quadPolyTwo B L := by
+    rw [hid]
+    exact add_nonneg h5 h6
+  linarith
 
 /-- A quartic that is written in the shifted variable `t = L - L0` with a
 nonpositive leading coefficient is bounded below by its constant term on
