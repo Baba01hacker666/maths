@@ -6,7 +6,7 @@ name: Lean check
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -34,3 +34,11 @@ jobs:
 
       - name: Build and check (sorry / forbidden axioms)
         run: bash scripts/check.sh
+
+      # Keep the UMTF proofs individually visible in the Actions log, so a
+      # failure identifies the exact source file rather than only the library.
+      - name: Check UMTF definitions
+        run: lake env lean Tools/UMTF/Defs.lean
+
+      - name: Check UMTF proofs
+        run: lake env lean Tools/UMTF/Proofs.lean
