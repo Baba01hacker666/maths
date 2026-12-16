@@ -186,6 +186,219 @@ theorem eq_physSlope_of_isPhysicalBranch (b L a1 : ℝ) (hA : quadA b L < 0)
   field_simp [hAne]
   ring
 
+/-! ### Signs of the compatibility quadratic on the tetration range
+
+For `b > exp(1 / exp 1)` (i.e. `L = log b > 1 / e`) the quadratic coefficients
+satisfy `A < 0`, `B > 0`, `C < 0`.  These are the hypotheses needed by
+`physSlope_is_physical`.  The proofs only use elementary bounds on `Real.exp`
+available in Mathlib, together with polynomial estimates that `nlinarith`
+can certify. -/
+
+/-- Expanded form `quadA b L = L * (b * L * (1 + L - 4 L²) - 4)`. -/
+lemma quadA_expand (b L : ℝ) : quadA b L = L * (b * L * (1 + L - 4 * L ^ 2) - 4) := by
+  unfold quadA
+  ring
+
+/-- Expanded form of `quadB`. -/
+lemma quadB_expand (b L : ℝ) :
+    quadB b L =
+      b ^ 2 * L ^ 4 + 20 * b * L ^ 3 - 16 * b * L ^ 2 + 64 * L ^ 2 + 20 * L + 1 := by
+  unfold quadB
+  ring
+
+/-- Expanded form of twice `quadC`. -/
+lemma quadC_expand (b L : ℝ) :
+    2 * quadC b L = b * L * (39 - 120 * L + 48 * L ^ 2) - 48 * L - 9 * b ^ 2 * L ^ 3 := by
+  unfold quadC
+  ring
+
+/-- The elementary bound `L * (1 + L - 4 L²) ≤ 1 / 2` for `L ≥ 0`. -/
+lemma L_mul_poly_le_half (L : ℝ) (hL : 0 ≤ L) : L * (1 + L - 4 * L ^ 2) ≤ 1 / 2 := by
+  have hlin : 0 ≤ 2 * L + 1 := by nlinarith
+  have hprod : 0 ≤ (2 * L - 1) ^ 2 * (2 * L + 1) :=
+    mul_nonneg (sq_nonneg (2 * L - 1)) hlin
+  have hid : 4 * L ^ 3 - L ^ 2 - L + 1 / 2 =
+      ((2 * L - 1) ^ 2 * (2 * L + 1) + 2 * L ^ 2) / 2 := by
+    ring
+  nlinarith [hid, hprod, sq_nonneg L]
+
+/-- `Real.exp L = b` when `L = Real.log b` and `b > 0`. -/
+lemma exp_eq_of_log (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b) : Real.exp L = b := by
+  rw [hL, Real.exp_log hb]
+
+/-- If `b > exp(1 / exp 1)`, then `log b > 1 / exp 1`. -/
+theorem log_gt_inv_exp_of_base (b : ℝ) (hbbig : Real.exp (1 / Real.exp 1) < b) :
+    1 / Real.exp 1 < Real.log b := by
+  rw [← Real.log_exp (1 / Real.exp 1)]
+  exact Real.log_lt_log (Real.exp_pos _) hbbig
+
+/-- The quadratic coefficient `A` is strictly negative for `L > 1 / exp 1`. -/
+theorem quadA_neg (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (hLbig : 1 / Real.exp 1 < L) :
+    quadA b L < 0 := by
+  have hL0 : 0 < L := by
+    have hpos : 0 < 1 / Real.exp 1 := one_div_pos.mpr (Real.exp_pos 1)
+    linarith
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  rw [quadA_expand]
+  have hp_le : L * (1 + L - 4 * L ^ 2) ≤ 1 / 2 := L_mul_poly_le_half L (le_of_lt hL0)
+  by_cases hLlt1 : L < 1
+  · have hb_lt3 : b < 3 := by
+      rw [← hexpL]
+      exact lt_trans ((Real.exp_lt_exp).2 hLlt1) Real.exp_one_lt_three
+    have hbp_lt4 : b * (L * (1 + L - 4 * L ^ 2)) < 4 := by
+      by_cases hp_nonneg : 0 ≤ L * (1 + L - 4 * L ^ 2)
+      · nlinarith
+      · have hp_neg : L * (1 + L - 4 * L ^ 2) < 0 := lt_of_not_ge hp_nonneg
+        have : b * (L * (1 + L - 4 * L ^ 2)) < 0 := mul_neg_of_pos_of_neg hb hp_neg
+        linarith
+    nlinarith [hbp_lt4, hL0]
+  · have hLge1 : 1 ≤ L := le_of_not_gt hLlt1
+    have hp_neg : L * (1 + L - 4 * L ^ 2) < 0 := by
+      have hL2_ge_L : L ≤ L ^ 2 := by
+        have h := mul_nonneg (le_of_lt hL0) (sub_nonneg.mpr hLge1)
+        nlinarith
+      have hL3_ge_L2 : L ^ 2 ≤ L ^ 3 := by
+        have h := mul_nonneg (sq_nonneg L) (sub_nonneg.mpr hLge1)
+        nlinarith
+      nlinarith [hL0, hLge1, hL2_ge_L, hL3_ge_L2]
+    have hbp_lt4 : b * (L * (1 + L - 4 * L ^ 2)) < 4 := by
+      have : b * (L * (1 + L - 4 * L ^ 2)) < 0 := mul_neg_of_pos_of_neg hb hp_neg
+      linarith
+    nlinarith [hbp_lt4, hL0]
+
+/-- The quadratic coefficient `B` is strictly positive for `L > 1 / exp 1`. -/
+theorem quadB_pos (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (hLbig : 1 / Real.exp 1 < L) :
+    0 < quadB b L := by
+  have hL0 : 0 < L := by
+    have hpos : 0 < 1 / Real.exp 1 := one_div_pos.mpr (Real.exp_pos 1)
+    linarith
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  rw [quadB_expand]
+  by_cases hLlarge : (4 / 5 : ℝ) ≤ L
+  · have hmul : 0 ≤ b * L ^ 2 * (20 * L - 16) :=
+      mul_nonneg (mul_nonneg (le_of_lt hb) (sq_nonneg L)) (by nlinarith)
+    have hterm : 0 ≤ 20 * b * L ^ 3 - 16 * b * L ^ 2 := by
+      convert hmul using 1
+      ring
+    have hpos : 0 < b ^ 2 * L ^ 4 + 64 * L ^ 2 + 20 * L + 1 := by positivity
+    nlinarith [hterm, hpos]
+  · have hLlt : L < 4 / 5 := lt_of_not_ge hLlarge
+    have hb_lt3 : b < 3 := by
+      rw [← hexpL]
+      exact lt_trans ((Real.exp_lt_exp).2 (by linarith : L < 1)) Real.exp_one_lt_three
+    have hterm : 0 < (64 - 16 * b) * L ^ 2 :=
+      mul_pos (by nlinarith) (sq_pos_of_pos hL0)
+    have hnonneg : 0 ≤ b ^ 2 * L ^ 4 + 20 * b * L ^ 3 + 20 * L + 1 := by positivity
+    nlinarith [hterm, hnonneg]
+
+set_option maxHeartbeats 2000000 in
+/-- The quadratic coefficient `C` is strictly negative for `L > 1 / exp 1`. -/
+theorem quadC_neg (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (hLbig : 1 / Real.exp 1 < L) :
+    quadC b L < 0 := by
+  have hL0 : 0 < L := by
+    have hpos : 0 < 1 / Real.exp 1 := one_div_pos.mpr (Real.exp_pos 1)
+    linarith
+  have hLge_third : (1 / 3 : ℝ) ≤ L := by
+    have hthird : (1 / 3 : ℝ) < 1 / Real.exp 1 :=
+      one_div_lt_one_div_of_lt (Real.exp_pos 1) Real.exp_one_lt_three
+    linarith
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hexp_quarter_lt : Real.exp (1 / 4 : ℝ) < 4 / 3 := by
+    have h := Real.exp_bound_div_one_sub_of_interval'
+      (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 4 : ℝ) < 1)
+    norm_num at h ⊢
+    exact h
+  suffices htwoC : 2 * quadC b L < 0 by nlinarith
+  rw [quadC_expand]
+  by_cases hq_nonpos : 39 - 120 * L + 48 * L ^ 2 ≤ 0
+  · have hbq : b * L * (39 - 120 * L + 48 * L ^ 2) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (mul_nonneg (le_of_lt hb) (le_of_lt hL0)) hq_nonpos
+    have htail : 0 < 48 * L + 9 * b ^ 2 * L ^ 3 := by positivity
+    nlinarith
+  · have hq_pos : 0 < 39 - 120 * L + 48 * L ^ 2 := lt_of_not_ge hq_nonpos
+    by_cases hLlarge : (5 / 4 : ℝ) ≤ L
+    · have hLgt2 : (2 : ℝ) < L := by
+        by_contra hnot
+        have hLle2 : L ≤ 2 := le_of_not_gt hnot
+        have hfac : (2 * L - 1) * (L - 2) ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos (by nlinarith) (by linarith)
+        have hqid : 39 - 120 * L + 48 * L ^ 2 = -9 + 24 * (2 * L - 1) * (L - 2) := by
+          ring
+        nlinarith [hfac, hqid]
+      have hexp2_gt : (16 / 3 : ℝ) < Real.exp 2 := by
+        rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+        calc
+          (16 / 3 : ℝ) < (2.7182818283 : ℝ) * 2.7182818283 := by norm_num
+          _ < Real.exp 1 * Real.exp 1 := by
+            exact mul_lt_mul Real.exp_one_gt_d9 (le_of_lt Real.exp_one_gt_d9)
+              (by norm_num) (le_of_lt (Real.exp_pos 1))
+      have hb_gt : (16 / 3 : ℝ) < b := by
+        rw [← hexpL]
+        exact lt_trans hexp2_gt ((Real.exp_lt_exp).2 hLgt2)
+      have hq_le : 39 - 120 * L + 48 * L ^ 2 ≤ 48 * L ^ 2 := by nlinarith [hLlarge]
+      have hbq_le : b * L * (39 - 120 * L + 48 * L ^ 2) ≤ b * L * (48 * L ^ 2) :=
+        mul_le_mul_of_nonneg_left hq_le (mul_nonneg (le_of_lt hb) (le_of_lt hL0))
+      have hcoef : 0 < 9 * b - 48 := by nlinarith
+      have hpos_bL2 : 0 < b * L ^ 2 := mul_pos hb (sq_pos_of_pos hL0)
+      have hmain2 : 0 < 9 * b ^ 2 * L ^ 2 - 48 * b * L ^ 2 := by
+        have h := mul_pos hpos_bL2 hcoef
+        nlinarith
+      have hineq : 48 * b * L ^ 2 < 48 + 9 * b ^ 2 * L ^ 2 := by nlinarith [hmain2]
+      have hineqL : 48 * b * L ^ 3 < 48 * L + 9 * b ^ 2 * L ^ 3 := by
+        have h := mul_lt_mul_of_pos_right hineq hL0
+        nlinarith
+      nlinarith [hbq_le, hineqL]
+    · have hLlt : L < 5 / 4 := lt_of_not_ge hLlarge
+      have hb_lt4 : b < 4 := by
+        rw [← hexpL]
+        calc
+          Real.exp L < Real.exp (5 / 4 : ℝ) := (Real.exp_lt_exp).2 hLlt
+          _ = Real.exp 1 * Real.exp (1 / 4 : ℝ) := by
+            rw [show (5 / 4 : ℝ) = 1 + 1 / 4 by norm_num, Real.exp_add]
+          _ < 3 * (4 / 3 : ℝ) :=
+            mul_lt_mul Real.exp_one_lt_three (le_of_lt hexp_quarter_lt) (Real.exp_pos _) (by norm_num)
+          _ = 4 := by norm_num
+      have hq_le : 39 - 120 * L + 48 * L ^ 2 ≤ 13 / 3 := by
+        have hfac : (L - 1 / 3) * (48 * L - 104) ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos (by linarith) (by nlinarith)
+        nlinarith [hfac]
+      have hbL_le : b * L ≤ 4 * L := mul_le_mul_of_nonneg_right (le_of_lt hb_lt4) (le_of_lt hL0)
+      have hbq_le : b * L * (39 - 120 * L + 48 * L ^ 2) ≤ 4 * L * (39 - 120 * L + 48 * L ^ 2) :=
+        mul_le_mul_of_nonneg_right hbL_le (le_of_lt hq_pos)
+      have hbq_lt : b * L * (39 - 120 * L + 48 * L ^ 2) < 48 * L := by
+        nlinarith [hbq_le, hq_le, hL0]
+      have htail : 0 ≤ 9 * b ^ 2 * L ^ 3 := by positivity
+      nlinarith [hbq_lt, htail]
+
+/-- The three coefficient signs hold for every base `b > exp(1 / exp 1)`. -/
+theorem quad_signs_of_base (b : ℝ) (hbbig : Real.exp (1 / Real.exp 1) < b) :
+    quadA b (Real.log b) < 0 ∧ 0 < quadB b (Real.log b) ∧ quadC b (Real.log b) < 0 := by
+  have hb : 0 < b := lt_trans (Real.exp_pos _) hbbig
+  have hLbig : 1 / Real.exp 1 < Real.log b := log_gt_inv_exp_of_base b hbbig
+  exact ⟨quadA_neg b (Real.log b) hb rfl hLbig,
+    quadB_pos b (Real.log b) hb rfl hLbig, quadC_neg b (Real.log b) hb rfl hLbig⟩
+
+/-- A strict form of `disc_nonneg_of_witness`: a point where `quadPoly` is
+strictly positive forces a strictly positive discriminant when `A < 0`. -/
+theorem quadDisc_pos_of_witness (b L x0 : ℝ) (hA : quadA b L < 0)
+    (hx0 : 0 < quadPoly b L x0) :
+    0 < quadDisc b L := by
+  rw [disc_eq_witness b L x0]
+  have hs : 0 ≤ (2 * quadA b L * x0 + quadB b L) ^ 2 := sq_nonneg _
+  have hpos : 0 < -4 * quadA b L * quadPoly b L x0 := by nlinarith
+  linarith
+
+/-- The explicit slope `physSlope` is the physical branch for every base
+`b > exp(1 / exp 1)` once the discriminant is known to be positive. -/
+theorem physSlope_is_physical_of_base (b : ℝ) (hbbig : Real.exp (1 / Real.exp 1) < b)
+    (hdisc : 0 < quadDisc b (Real.log b)) :
+    IsPhysicalBranch b (Real.log b) (physSlope b (Real.log b)) := by
+  obtain ⟨hA, hB, hC⟩ := quad_signs_of_base b hbbig
+  exact physSlope_is_physical b (Real.log b) hA hB hC hdisc
+
 /-- Formal first derivative of `tet6` on ℝ. -/
 theorem tet6_hasDerivAt (b L a1 y : ℝ) :
     HasDerivAt (tet6 b L a1) (tet6Deriv b L a1 y) y := by
@@ -480,6 +693,12 @@ end GlobalRegularity
 #print axioms tower_glue
 #print axioms physSlope_is_physical
 #print axioms eq_physSlope_of_isPhysicalBranch
+#print axioms quadA_neg
+#print axioms quadB_pos
+#print axioms quadC_neg
+#print axioms quad_signs_of_base
+#print axioms quadDisc_pos_of_witness
+#print axioms physSlope_is_physical_of_base
 #print axioms GlobalRegularity.hasDerivAt_piecewise_of_glue
 #print axioms GlobalRegularity.lower_seam_C2
 #print axioms GlobalRegularity.lowerLogExtDeriv_hasDerivAt

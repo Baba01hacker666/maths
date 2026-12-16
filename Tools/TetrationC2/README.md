@@ -42,9 +42,12 @@ and the two C² seams
 
 Eliminating `a₂, …, a₆` leaves a quadratic condition on `a₁`. The Lean code
 collects it as `quadPoly b L a1 = 0` with coefficients `quadA`, `quadB`,
-`quadC`, and proves that this is exactly `C2SlopeCond`. The discriminant
-identity `Δ = (2 A x₀ + B)² - 4 A Q(x₀)` reduces `Δ ≥ 0` to finding a witness
-`x₀` with `Q(x₀) ≥ 0` when `A < 0`. Under `A < 0`, `B > 0`, `C < 0`, and
+`quadC`, and proves that this is exactly `C2SlopeCond`. For every base
+`b > exp(1 / exp 1)` it now proves the coefficient signs `quadA < 0`,
+`quadB > 0`, `quadC < 0`. The discriminant identity
+`Δ = (2 A x₀ + B)² - 4 A Q(x₀)` reduces `Δ > 0` to finding a point where
+`Q(x₀) > 0` when `A < 0`; that strict witness lemma is proved, but a concrete
+witness valid for all bases is still open. Under `A < 0`, `B > 0`, `C < 0`, and
 `Δ > 0`, the smaller root `physSlope` is proved to be the physical branch, and
 the physical-branch predicate is proved to determine the slope uniquely.
 
@@ -62,8 +65,9 @@ splicing branches with matching derivatives. The global piecewise function
 - `Proofs.lean`: proofs
 - Main results: `anchors`, `c1_seams`, `c2_seams`, `derivatives`, `tower_glue`
 - Slope quadratic: `c2SlopeCond_iff_quadPoly`, `disc_eq_witness`,
-  `disc_nonneg_of_witness`, `physSlope_is_physical`,
-  `eq_physSlope_of_isPhysicalBranch`
+  `disc_nonneg_of_witness`, `quadDisc_pos_of_witness`, `quadA_neg`,
+  `quadB_pos`, `quadC_neg`, `quad_signs_of_base`, `physSlope_is_physical`,
+  `physSlope_is_physical_of_base`, `eq_physSlope_of_isPhysicalBranch`
 - Global scaffolding: `GlobalRegularity.hasDerivAt_piecewise_of_glue`,
   `GlobalRegularity.lower_seam_C0`, `lower_seam_C1`, `lower_seam_C2`,
   `lowerLogExt_hasDerivAt`, `lowerLogExtDeriv_hasDerivAt`, the `tetShift_*`
@@ -80,6 +84,7 @@ import Tools.TetrationC2.Proofs
 #check Tools.TetrationC2.c2_seams
 #check Tools.TetrationC2.tower_glue
 #check Tools.TetrationC2.physSlope_is_physical
+#check Tools.TetrationC2.quad_signs_of_base
 #check Tools.TetrationC2.GlobalRegularity.lower_seam_C2
 ```
 
@@ -88,16 +93,18 @@ import Tools.TetrationC2.Proofs
   `a4 ≈ 2.3981537`, `f(0.5) ≈ 2.060306`, `b^f(0.5) ≈ 114.896224`, seam
   residual `≈ 0.021853`. The prose of `2.md` quotes slightly different last
   digits; its own embedded script agrees with the values above.
-- The sign hypotheses `A < 0`, `B > 0`, `C < 0`, `Δ > 0` hold numerically on a
-  grid of bases from `e^(1/e)` to `1e12`, but they are not proved for all
-  `b > e^(1/e)`.
+- `quadA < 0`, `quadB > 0`, `quadC < 0` are proved for all `b > e^(1/e)`.
+  Positivity of the discriminant `Δ > 0` still holds numerically on a grid of
+  bases from `e^(1/e)` to `1e12`, but is not proved for all such bases.
 - The comparison with Kneser tetration in `1.md` is evidence only; it is not
   formalized here.
 
 ## Open bits
-- Prove the sign lemmas `quadA < 0`, `quadB > 0`, `quadC < 0` and the
-  discriminant bound `quadDisc > 0` for all `b > e^(1/e)`. The sketch in
-  `2.md` uses interval and size estimates that are not yet formalized.
+- Prove `quadDisc > 0` for all `b > e^(1/e)` by exhibiting a witness with
+  `quadPoly > 0`; `quadDisc_pos_of_witness` reduces this to that one step.
+  `x₀ = 2` works on `1 / e < L < 1` by elementary bounds on `exp`, but the
+  large-`L` witness needs sharper size estimates than the ones formalized so
+  far. The sketch in `2.md` uses interval estimates not yet formalized.
 - Prove positivity of `tet6` on `(-1, 1]`, so that the logarithmic branch is
   C² on `(-2, -1]`.
 - Instantiate the gluing lemma at `y = -1` and at every integer boundary to
