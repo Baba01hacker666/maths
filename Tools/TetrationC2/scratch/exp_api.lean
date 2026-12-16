@@ -34,7 +34,7 @@ example (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
 
 /-- `mul_self_le_mul_self` takes the nonnegativity of the *smaller* argument
 first. -/
-example (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 2 / 3) : x ^ 2 ≤ (2 / 3 : ℝ) ^ 2 :=
+example (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 2 / 3) : x * x ≤ (2 / 3 : ℝ) * (2 / 3) :=
   mul_self_le_mul_self h0 h1
 
 /-- `mul_le_mul_of_nonneg_left` takes the inequality first. -/
@@ -75,6 +75,6 @@ example : (1 / 3 : ℝ) < 1 / Real.exp 1 :=
   one_div_lt_one_div_of_lt (Real.exp_pos 1) Real.exp_one_lt_three
 
 /-- `Real.exp_one_lt_d9` is the decimal upper bound for `exp 1`. -/
-example : Real.exp 1 ≤ 27182818286 / 10 ^ 10 := le_of_lt Real.exp_one_lt_d9
+example : Real.exp 1 ≤ (2.7182818286 : ℝ) := le_of_lt Real.exp_one_lt_d9
 
 end Tools.TetrationC2.Scratch

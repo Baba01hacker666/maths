@@ -556,15 +556,15 @@ lemma exp_le_taylor6 (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
   convert h using 1 <;> norm_num [Nat.factorial] <;> ring
 
 /-- The decimal upper bound `exp 1 < 2.7182818286`. -/
-lemma exp_one_le_d9 : Real.exp 1 ≤ 27182818286 / 10 ^ 10 := le_of_lt Real.exp_one_lt_d9
+lemma exp_one_le_d9 : Real.exp 1 ≤ (2.7182818286 : ℝ) := le_of_lt Real.exp_one_lt_d9
 
 /-- `exp 2 ≤ (2.7182818286)²`. -/
-lemma exp_two_le_d9sq : Real.exp 2 ≤ (27182818286 / 10 ^ 10) ^ 2 := by
+lemma exp_two_le_d9sq : Real.exp 2 ≤ (2.7182818286 : ℝ) ^ 2 := by
   rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
   calc Real.exp 1 * Real.exp 1
-      ≤ (27182818286 / 10 ^ 10) * (27182818286 / 10 ^ 10) :=
-        mul_le_mul exp_one_le_d9 exp_one_le_d9 (Real.exp_pos 1) (by positivity)
-    _ = (27182818286 / 10 ^ 10) ^ 2 := by ring
+      ≤ (2.7182818286 : ℝ) * (2.7182818286 : ℝ) :=
+        mul_le_mul exp_one_le_d9 exp_one_le_d9 (Real.exp_pos 1).le (by norm_num)
+    _ = (2.7182818286 : ℝ) ^ 2 := by ring
 
 /-- `exp (3/4) ≤ 1059/500`. -/
 lemma exp_le_three_quarters : Real.exp ((3 : ℝ) / 4) ≤ 1059/500 := by
@@ -572,50 +572,53 @@ lemma exp_le_three_quarters : Real.exp ((3 : ℝ) / 4) ≤ 1059/500 := by
   norm_num at h ⊢
   linarith
 
-/-- `exp (10/7) ≤ 4173/1000`. -/
+/-- `exp (10 : ℝ) / 7 ≤ 4173/1000`. -/
 lemma exp_le_ten_sevenths : Real.exp ((10 : ℝ) / 7) ≤ 4173/1000 := by
   have h1 := exp_one_le_d9
-  have h2 := exp_le_taylor6 ((10 : ℝ) / 7 - 1) (by norm_num) (by norm_num)
-  have h3 : Real.exp ((10 : ℝ) / 7) = Real.exp 1 * Real.exp ((10 : ℝ) / 7 - 1) := by
-    rw [show (10 : ℝ) / 7 = 1 + ((10 : ℝ) / 7 - 1) by ring, Real.exp_add]
-  have hmul : Real.exp 1 * Real.exp ((10 : ℝ) / 7 - 1)
-      ≤ (27182818286 / 10 ^ 10 : ℝ) *
-        (1 + ((10 : ℝ) / 7 - 1) + ((10 : ℝ) / 7 - 1) ^ 2 / 2 +
-          ((10 : ℝ) / 7 - 1) ^ 3 / 6 + ((10 : ℝ) / 7 - 1) ^ 4 / 24 +
-          ((10 : ℝ) / 7 - 1) ^ 5 / 120 + ((10 : ℝ) / 7 - 1) ^ 6 * (7 / 4320)) := by
-    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
+  have h2 := exp_le_taylor6 (((10 : ℝ) / 7 : ℝ) - 1) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((10 : ℝ) / 7) = Real.exp 1 * Real.exp (((10 : ℝ) / 7 : ℝ) - 1) := by
+    rw [← Real.exp_add]
+    apply congrArg Real.exp
+    ring
+  have hmul : Real.exp 1 * Real.exp (((10 : ℝ) / 7 : ℝ) - 1)
+      ≤ (2.7182818286 : ℝ) *
+        (1 + (((10 : ℝ) / 7 : ℝ) - 1) + (((10 : ℝ) / 7 : ℝ) - 1) ^ 2 / 2 + (((10 : ℝ) / 7 : ℝ) - 1) ^ 3 / 6 + (((10 : ℝ) / 7 : ℝ) - 1) ^ 4 / 24 +
+          (((10 : ℝ) / 7 : ℝ) - 1) ^ 5 / 120 + (((10 : ℝ) / 7 : ℝ) - 1) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _).le (by norm_num)
   rw [h3]
   norm_num at hmul ⊢
   linarith
 
-/-- `exp (12/7) ≤ 5553/1000`. -/
+/-- `exp (12 : ℝ) / 7 ≤ 5553/1000`. -/
 lemma exp_le_twelve_sevenths : Real.exp ((12 : ℝ) / 7) ≤ 5553/1000 := by
   have h1 := exp_one_le_d9
-  have h2 := exp_le_taylor6 ((12 : ℝ) / 7 - 1) (by norm_num) (by norm_num)
-  have h3 : Real.exp ((12 : ℝ) / 7) = Real.exp 1 * Real.exp ((12 : ℝ) / 7 - 1) := by
-    rw [show (12 : ℝ) / 7 = 1 + ((12 : ℝ) / 7 - 1) by ring, Real.exp_add]
-  have hmul : Real.exp 1 * Real.exp ((12 : ℝ) / 7 - 1)
-      ≤ (27182818286 / 10 ^ 10 : ℝ) *
-        (1 + ((12 : ℝ) / 7 - 1) + ((12 : ℝ) / 7 - 1) ^ 2 / 2 +
-          ((12 : ℝ) / 7 - 1) ^ 3 / 6 + ((12 : ℝ) / 7 - 1) ^ 4 / 24 +
-          ((12 : ℝ) / 7 - 1) ^ 5 / 120 + ((12 : ℝ) / 7 - 1) ^ 6 * (7 / 4320)) := by
-    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
+  have h2 := exp_le_taylor6 (((12 : ℝ) / 7 : ℝ) - 1) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((12 : ℝ) / 7) = Real.exp 1 * Real.exp (((12 : ℝ) / 7 : ℝ) - 1) := by
+    rw [← Real.exp_add]
+    apply congrArg Real.exp
+    ring
+  have hmul : Real.exp 1 * Real.exp (((12 : ℝ) / 7 : ℝ) - 1)
+      ≤ (2.7182818286 : ℝ) *
+        (1 + (((12 : ℝ) / 7 : ℝ) - 1) + (((12 : ℝ) / 7 : ℝ) - 1) ^ 2 / 2 + (((12 : ℝ) / 7 : ℝ) - 1) ^ 3 / 6 + (((12 : ℝ) / 7 : ℝ) - 1) ^ 4 / 24 +
+          (((12 : ℝ) / 7 : ℝ) - 1) ^ 5 / 120 + (((12 : ℝ) / 7 : ℝ) - 1) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _).le (by norm_num)
   rw [h3]
   norm_num at hmul ⊢
   linarith
 
-/-- `exp (15/8) ≤ 6521/1000`. -/
+/-- `exp (15 : ℝ) / 8 ≤ 6521/1000`. -/
 lemma exp_le_fifteen_eighths : Real.exp ((15 : ℝ) / 8) ≤ 6521/1000 := by
   have h1 := exp_one_le_d9
-  have h2 := exp_le_taylor6 ((15 : ℝ) / 8 - 1) (by norm_num) (by norm_num)
-  have h3 : Real.exp ((15 : ℝ) / 8) = Real.exp 1 * Real.exp ((15 : ℝ) / 8 - 1) := by
-    rw [show (15 : ℝ) / 8 = 1 + ((15 : ℝ) / 8 - 1) by ring, Real.exp_add]
-  have hmul : Real.exp 1 * Real.exp ((15 : ℝ) / 8 - 1)
-      ≤ (27182818286 / 10 ^ 10 : ℝ) *
-        (1 + ((15 : ℝ) / 8 - 1) + ((15 : ℝ) / 8 - 1) ^ 2 / 2 +
-          ((15 : ℝ) / 8 - 1) ^ 3 / 6 + ((15 : ℝ) / 8 - 1) ^ 4 / 24 +
-          ((15 : ℝ) / 8 - 1) ^ 5 / 120 + ((15 : ℝ) / 8 - 1) ^ 6 * (7 / 4320)) := by
-    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
+  have h2 := exp_le_taylor6 (((15 : ℝ) / 8 : ℝ) - 1) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((15 : ℝ) / 8) = Real.exp 1 * Real.exp (((15 : ℝ) / 8 : ℝ) - 1) := by
+    rw [← Real.exp_add]
+    apply congrArg Real.exp
+    ring
+  have hmul : Real.exp 1 * Real.exp (((15 : ℝ) / 8 : ℝ) - 1)
+      ≤ (2.7182818286 : ℝ) *
+        (1 + (((15 : ℝ) / 8 : ℝ) - 1) + (((15 : ℝ) / 8 : ℝ) - 1) ^ 2 / 2 + (((15 : ℝ) / 8 : ℝ) - 1) ^ 3 / 6 + (((15 : ℝ) / 8 : ℝ) - 1) ^ 4 / 24 +
+          (((15 : ℝ) / 8 : ℝ) - 1) ^ 5 / 120 + (((15 : ℝ) / 8 : ℝ) - 1) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _).le (by norm_num)
   rw [h3]
   norm_num at hmul ⊢
   linarith
@@ -626,50 +629,53 @@ lemma exp_le_two : Real.exp 2 ≤ 739/100 := by
   norm_num at h ⊢
   linarith
 
-/-- `exp (21/10) ≤ 8167/1000`. -/
+/-- `exp (21 : ℝ) / 10 ≤ 8167/1000`. -/
 lemma exp_le_twentyone_tenths : Real.exp ((21 : ℝ) / 10) ≤ 8167/1000 := by
-  have h1 := exp_two_le_d9sq
-  have h2 := exp_le_taylor6 ((21 : ℝ) / 10 - 2) (by norm_num) (by norm_num)
-  have h3 : Real.exp ((21 : ℝ) / 10) = Real.exp 2 * Real.exp ((21 : ℝ) / 10 - 2) := by
-    rw [show (21 : ℝ) / 10 = 2 + ((21 : ℝ) / 10 - 2) by ring, Real.exp_add]
-  have hmul : Real.exp 2 * Real.exp ((21 : ℝ) / 10 - 2)
-      ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 2 *
-        (1 + ((21 : ℝ) / 10 - 2) + ((21 : ℝ) / 10 - 2) ^ 2 / 2 +
-          ((21 : ℝ) / 10 - 2) ^ 3 / 6 + ((21 : ℝ) / 10 - 2) ^ 4 / 24 +
-          ((21 : ℝ) / 10 - 2) ^ 5 / 120 + ((21 : ℝ) / 10 - 2) ^ 6 * (7 / 4320)) := by
-    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
+  have h1 := exp_two_le_d9sqexp_one_le_d9
+  have h2 := exp_le_taylor6 (((21 : ℝ) / 10 : ℝ) - 2) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((21 : ℝ) / 10) = Real.exp 1 * Real.exp (((21 : ℝ) / 10 : ℝ) - 2) := by
+    rw [← Real.exp_add]
+    apply congrArg Real.exp
+    ring
+  have hmul : Real.exp 1 * Real.exp (((21 : ℝ) / 10 : ℝ) - 2)
+      ≤ (2.7182818286 : ℝ) *
+        (1 + (((21 : ℝ) / 10 : ℝ) - 2) + (((21 : ℝ) / 10 : ℝ) - 2) ^ 2 / 2 + (((21 : ℝ) / 10 : ℝ) - 2) ^ 3 / 6 + (((21 : ℝ) / 10 : ℝ) - 2) ^ 4 / 24 +
+          (((21 : ℝ) / 10 : ℝ) - 2) ^ 5 / 120 + (((21 : ℝ) / 10 : ℝ) - 2) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _).le (by norm_num)
   rw [h3]
   norm_num at hmul ⊢
   linarith
 
-/-- `exp (9/4) ≤ 1186/125`. -/
+/-- `exp (9 : ℝ) / 4 ≤ 1186/125`. -/
 lemma exp_le_nine_quarters : Real.exp ((9 : ℝ) / 4) ≤ 1186/125 := by
-  have h1 := exp_two_le_d9sq
-  have h2 := exp_le_taylor6 ((9 : ℝ) / 4 - 2) (by norm_num) (by norm_num)
-  have h3 : Real.exp ((9 : ℝ) / 4) = Real.exp 2 * Real.exp ((9 : ℝ) / 4 - 2) := by
-    rw [show (9 : ℝ) / 4 = 2 + ((9 : ℝ) / 4 - 2) by ring, Real.exp_add]
-  have hmul : Real.exp 2 * Real.exp ((9 : ℝ) / 4 - 2)
-      ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 2 *
-        (1 + ((9 : ℝ) / 4 - 2) + ((9 : ℝ) / 4 - 2) ^ 2 / 2 +
-          ((9 : ℝ) / 4 - 2) ^ 3 / 6 + ((9 : ℝ) / 4 - 2) ^ 4 / 24 +
-          ((9 : ℝ) / 4 - 2) ^ 5 / 120 + ((9 : ℝ) / 4 - 2) ^ 6 * (7 / 4320)) := by
-    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
+  have h1 := exp_two_le_d9sqexp_one_le_d9
+  have h2 := exp_le_taylor6 (((9 : ℝ) / 4 : ℝ) - 2) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((9 : ℝ) / 4) = Real.exp 1 * Real.exp (((9 : ℝ) / 4 : ℝ) - 2) := by
+    rw [← Real.exp_add]
+    apply congrArg Real.exp
+    ring
+  have hmul : Real.exp 1 * Real.exp (((9 : ℝ) / 4 : ℝ) - 2)
+      ≤ (2.7182818286 : ℝ) *
+        (1 + (((9 : ℝ) / 4 : ℝ) - 2) + (((9 : ℝ) / 4 : ℝ) - 2) ^ 2 / 2 + (((9 : ℝ) / 4 : ℝ) - 2) ^ 3 / 6 + (((9 : ℝ) / 4 : ℝ) - 2) ^ 4 / 24 +
+          (((9 : ℝ) / 4 : ℝ) - 2) ^ 5 / 120 + (((9 : ℝ) / 4 : ℝ) - 2) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _).le (by norm_num)
   rw [h3]
   norm_num at hmul ⊢
   linarith
 
-/-- `exp (253/100) ≤ 13`. -/
+/-- `exp (253 : ℝ) / 100 ≤ 13`. -/
 lemma exp_le_two_fiftythree : Real.exp ((253 : ℝ) / 100) ≤ 13 := by
-  have h1 := exp_two_le_d9sq
-  have h2 := exp_le_taylor6 ((253 : ℝ) / 100 - 2) (by norm_num) (by norm_num)
-  have h3 : Real.exp ((253 : ℝ) / 100) = Real.exp 2 * Real.exp ((253 : ℝ) / 100 - 2) := by
-    rw [show (253 : ℝ) / 100 = 2 + ((253 : ℝ) / 100 - 2) by ring, Real.exp_add]
-  have hmul : Real.exp 2 * Real.exp ((253 : ℝ) / 100 - 2)
-      ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 2 *
-        (1 + ((253 : ℝ) / 100 - 2) + ((253 : ℝ) / 100 - 2) ^ 2 / 2 +
-          ((253 : ℝ) / 100 - 2) ^ 3 / 6 + ((253 : ℝ) / 100 - 2) ^ 4 / 24 +
-          ((253 : ℝ) / 100 - 2) ^ 5 / 120 + ((253 : ℝ) / 100 - 2) ^ 6 * (7 / 4320)) := by
-    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
+  have h1 := exp_two_le_d9sqexp_one_le_d9
+  have h2 := exp_le_taylor6 (((253 : ℝ) / 100 : ℝ) - 2) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((253 : ℝ) / 100) = Real.exp 1 * Real.exp (((253 : ℝ) / 100 : ℝ) - 2) := by
+    rw [← Real.exp_add]
+    apply congrArg Real.exp
+    ring
+  have hmul : Real.exp 1 * Real.exp (((253 : ℝ) / 100 : ℝ) - 2)
+      ≤ (2.7182818286 : ℝ) *
+        (1 + (((253 : ℝ) / 100 : ℝ) - 2) + (((253 : ℝ) / 100 : ℝ) - 2) ^ 2 / 2 + (((253 : ℝ) / 100 : ℝ) - 2) ^ 3 / 6 + (((253 : ℝ) / 100 : ℝ) - 2) ^ 4 / 24 +
+          (((253 : ℝ) / 100 : ℝ) - 2) ^ 5 / 120 + (((253 : ℝ) / 100 : ℝ) - 2) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _).le (by norm_num)
   rw [h3]
   norm_num at hmul ⊢
   linarith
@@ -689,9 +695,9 @@ lemma slopeQuadP_nonneg {L : ℝ} (h0 : (1 / 3 : ℝ) ≤ L) (h1 : L ≤ 9 / 4) 
   rw [hsh]
   by_cases hle : L ≤ 1
   · have hsq : (L - 1) ^ 2 ≤ 4 / 9 := by
-      have h2' : (1 - L) ^ 2 ≤ (2 / 3 : ℝ) ^ 2 :=
+      have h2' : (1 - L) * (1 - L) ≤ (2 / 3 : ℝ) * (2 / 3) :=
         mul_self_le_mul_self (by linarith) (by linarith)
-      have h3' : (1 - L) ^ 2 = (L - 1) ^ 2 := by ring
+      have h3' : (1 - L) * (1 - L) = (L - 1) ^ 2 := by ring
       rw [h3'] at h2'
       norm_num at h2'
       exact h2'
