@@ -538,17 +538,22 @@ All the estimates are exact rational arithmetic; the numbers are reproduced by
 section CompactRange
 
 /-- Taylor upper bound for the exponential on `[0, 1]`: the sum of the first six
-terms of the exponential series together with the first omitted tail term. -/
+terms of the exponential series together with the first omitted tail term.
+This is `Real.exp_bound'` with `n = 6`, spelled out. -/
 lemma exp_le_taylor6 (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     Real.exp x ≤ (1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24 + x ^ 5 / 120) +
       x ^ 6 * (7 / 4320) := by
   have h := Real.exp_bound' hx0 hx1 (n := 6) (by norm_num)
   have hs : (∑ m ∈ Finset.range 6, x ^ m / m.factorial)
       = 1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24 + x ^ 5 / 120 := by
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+    have h6 : (6 : ℕ) = 5 + 1 := by norm_num
+    rw [h6, Finset.sum_range_succ _ 5, Finset.sum_range_succ _ 4, Finset.sum_range_succ _ 3,
+        Finset.sum_range_succ _ 2, Finset.sum_range_succ _ 1, Finset.sum_range_succ _ 0]
+    simp only [Finset.sum_range_zero]
     norm_num [Nat.factorial]
+    <;> ring
   rw [hs] at h
-  convert h using 1 <;> norm_num
+  convert h using 1 <;> norm_num [Nat.factorial] <;> ring
 
 /-- The decimal upper bound `exp 1 < 2.7182818286`. -/
 lemma exp_one_le_d9 : Real.exp 1 ≤ 27182818286 / 10 ^ 10 := le_of_lt Real.exp_one_lt_d9
@@ -556,7 +561,10 @@ lemma exp_one_le_d9 : Real.exp 1 ≤ 27182818286 / 10 ^ 10 := le_of_lt Real.exp_
 /-- `exp 2 ≤ (2.7182818286)²`. -/
 lemma exp_two_le_d9sq : Real.exp 2 ≤ (27182818286 / 10 ^ 10) ^ 2 := by
   rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
-  exact mul_le_mul exp_one_le_d9 exp_one_le_d9 (Real.exp_pos 1) (by positivity)
+  calc Real.exp 1 * Real.exp 1
+      ≤ (27182818286 / 10 ^ 10) * (27182818286 / 10 ^ 10) :=
+        mul_le_mul exp_one_le_d9 exp_one_le_d9 (Real.exp_pos 1) (by positivity)
+    _ = (27182818286 / 10 ^ 10) ^ 2 := by ring
 
 /-- `exp (3/4) ≤ 1059/500`. -/
 lemma exp_le_three_quarters : Real.exp ((3 : ℝ) / 4) ≤ 1059/500 := by
@@ -570,10 +578,14 @@ lemma exp_le_ten_sevenths : Real.exp ((10 : ℝ) / 7) ≤ 4173/1000 := by
   have h2 := exp_le_taylor6 ((10 : ℝ) / 7 - 1) (by norm_num) (by norm_num)
   have h3 : Real.exp ((10 : ℝ) / 7) = Real.exp 1 * Real.exp ((10 : ℝ) / 7 - 1) := by
     rw [show (10 : ℝ) / 7 = 1 + ((10 : ℝ) / 7 - 1) by ring, Real.exp_add]
+  have hmul : Real.exp 1 * Real.exp ((10 : ℝ) / 7 - 1)
+      ≤ (27182818286 / 10 ^ 10 : ℝ) *
+        (1 + ((10 : ℝ) / 7 - 1) + ((10 : ℝ) / 7 - 1) ^ 2 / 2 +
+          ((10 : ℝ) / 7 - 1) ^ 3 / 6 + ((10 : ℝ) / 7 - 1) ^ 4 / 24 +
+          ((10 : ℝ) / 7 - 1) ^ 5 / 120 + ((10 : ℝ) / 7 - 1) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
   rw [h3]
-  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
-  have h5 := mul_le_of_nonneg_right h2 (by positivity)
-  norm_num at h4 h5 ⊢
+  norm_num at hmul ⊢
   linarith
 
 /-- `exp (12/7) ≤ 5553/1000`. -/
@@ -582,10 +594,14 @@ lemma exp_le_twelve_sevenths : Real.exp ((12 : ℝ) / 7) ≤ 5553/1000 := by
   have h2 := exp_le_taylor6 ((12 : ℝ) / 7 - 1) (by norm_num) (by norm_num)
   have h3 : Real.exp ((12 : ℝ) / 7) = Real.exp 1 * Real.exp ((12 : ℝ) / 7 - 1) := by
     rw [show (12 : ℝ) / 7 = 1 + ((12 : ℝ) / 7 - 1) by ring, Real.exp_add]
+  have hmul : Real.exp 1 * Real.exp ((12 : ℝ) / 7 - 1)
+      ≤ (27182818286 / 10 ^ 10 : ℝ) *
+        (1 + ((12 : ℝ) / 7 - 1) + ((12 : ℝ) / 7 - 1) ^ 2 / 2 +
+          ((12 : ℝ) / 7 - 1) ^ 3 / 6 + ((12 : ℝ) / 7 - 1) ^ 4 / 24 +
+          ((12 : ℝ) / 7 - 1) ^ 5 / 120 + ((12 : ℝ) / 7 - 1) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
   rw [h3]
-  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
-  have h5 := mul_le_of_nonneg_right h2 (by positivity)
-  norm_num at h4 h5 ⊢
+  norm_num at hmul ⊢
   linarith
 
 /-- `exp (15/8) ≤ 6521/1000`. -/
@@ -594,10 +610,14 @@ lemma exp_le_fifteen_eighths : Real.exp ((15 : ℝ) / 8) ≤ 6521/1000 := by
   have h2 := exp_le_taylor6 ((15 : ℝ) / 8 - 1) (by norm_num) (by norm_num)
   have h3 : Real.exp ((15 : ℝ) / 8) = Real.exp 1 * Real.exp ((15 : ℝ) / 8 - 1) := by
     rw [show (15 : ℝ) / 8 = 1 + ((15 : ℝ) / 8 - 1) by ring, Real.exp_add]
+  have hmul : Real.exp 1 * Real.exp ((15 : ℝ) / 8 - 1)
+      ≤ (27182818286 / 10 ^ 10 : ℝ) *
+        (1 + ((15 : ℝ) / 8 - 1) + ((15 : ℝ) / 8 - 1) ^ 2 / 2 +
+          ((15 : ℝ) / 8 - 1) ^ 3 / 6 + ((15 : ℝ) / 8 - 1) ^ 4 / 24 +
+          ((15 : ℝ) / 8 - 1) ^ 5 / 120 + ((15 : ℝ) / 8 - 1) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
   rw [h3]
-  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
-  have h5 := mul_le_of_nonneg_right h2 (by positivity)
-  norm_num at h4 h5 ⊢
+  norm_num at hmul ⊢
   linarith
 
 /-- `exp 2 ≤ 739/100`. -/
@@ -612,10 +632,14 @@ lemma exp_le_twentyone_tenths : Real.exp ((21 : ℝ) / 10) ≤ 8167/1000 := by
   have h2 := exp_le_taylor6 ((21 : ℝ) / 10 - 2) (by norm_num) (by norm_num)
   have h3 : Real.exp ((21 : ℝ) / 10) = Real.exp 2 * Real.exp ((21 : ℝ) / 10 - 2) := by
     rw [show (21 : ℝ) / 10 = 2 + ((21 : ℝ) / 10 - 2) by ring, Real.exp_add]
+  have hmul : Real.exp 2 * Real.exp ((21 : ℝ) / 10 - 2)
+      ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 2 *
+        (1 + ((21 : ℝ) / 10 - 2) + ((21 : ℝ) / 10 - 2) ^ 2 / 2 +
+          ((21 : ℝ) / 10 - 2) ^ 3 / 6 + ((21 : ℝ) / 10 - 2) ^ 4 / 24 +
+          ((21 : ℝ) / 10 - 2) ^ 5 / 120 + ((21 : ℝ) / 10 - 2) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
   rw [h3]
-  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
-  have h5 := mul_le_of_nonneg_right h2 (by positivity)
-  norm_num at h4 h5 ⊢
+  norm_num at hmul ⊢
   linarith
 
 /-- `exp (9/4) ≤ 1186/125`. -/
@@ -624,10 +648,14 @@ lemma exp_le_nine_quarters : Real.exp ((9 : ℝ) / 4) ≤ 1186/125 := by
   have h2 := exp_le_taylor6 ((9 : ℝ) / 4 - 2) (by norm_num) (by norm_num)
   have h3 : Real.exp ((9 : ℝ) / 4) = Real.exp 2 * Real.exp ((9 : ℝ) / 4 - 2) := by
     rw [show (9 : ℝ) / 4 = 2 + ((9 : ℝ) / 4 - 2) by ring, Real.exp_add]
+  have hmul : Real.exp 2 * Real.exp ((9 : ℝ) / 4 - 2)
+      ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 2 *
+        (1 + ((9 : ℝ) / 4 - 2) + ((9 : ℝ) / 4 - 2) ^ 2 / 2 +
+          ((9 : ℝ) / 4 - 2) ^ 3 / 6 + ((9 : ℝ) / 4 - 2) ^ 4 / 24 +
+          ((9 : ℝ) / 4 - 2) ^ 5 / 120 + ((9 : ℝ) / 4 - 2) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
   rw [h3]
-  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
-  have h5 := mul_le_of_nonneg_right h2 (by positivity)
-  norm_num at h4 h5 ⊢
+  norm_num at hmul ⊢
   linarith
 
 /-- `exp (253/100) ≤ 13`. -/
@@ -636,41 +664,56 @@ lemma exp_le_two_fiftythree : Real.exp ((253 : ℝ) / 100) ≤ 13 := by
   have h2 := exp_le_taylor6 ((253 : ℝ) / 100 - 2) (by norm_num) (by norm_num)
   have h3 : Real.exp ((253 : ℝ) / 100) = Real.exp 2 * Real.exp ((253 : ℝ) / 100 - 2) := by
     rw [show (253 : ℝ) / 100 = 2 + ((253 : ℝ) / 100 - 2) by ring, Real.exp_add]
+  have hmul : Real.exp 2 * Real.exp ((253 : ℝ) / 100 - 2)
+      ≤ (27182818286 / 10 ^ 10 : ℝ) ^ 2 *
+        (1 + ((253 : ℝ) / 100 - 2) + ((253 : ℝ) / 100 - 2) ^ 2 / 2 +
+          ((253 : ℝ) / 100 - 2) ^ 3 / 6 + ((253 : ℝ) / 100 - 2) ^ 4 / 24 +
+          ((253 : ℝ) / 100 - 2) ^ 5 / 120 + ((253 : ℝ) / 100 - 2) ^ 6 * (7 / 4320)) := by
+    exact mul_le_mul h1 h2 (Real.exp_pos _) (by positivity)
   rw [h3]
-  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
-  have h5 := mul_le_of_nonneg_right h2 (by positivity)
-  norm_num at h4 h5 ⊢
+  norm_num at hmul ⊢
   linarith
 
 /-- The cubic `P(L) = 32 L³ - 136 L² + 176 L - 39` is nonnegative on
-`[1/3, 9/4]`.  Writing `t = L - 1` one has `P = 33 - 40 t² + 32 t³`; for
-`t ≥ 0` the identity `32 t³ - 40 t² + 250/27 = 32 (t - 5/6)² (t + 5/12)` gives
-the bound, and for `t ≤ 0` the cubic term is nonpositive. -/
+`[1/3, 9/4]`.  Writing `t = L - 1` one has `P = 33 - 40 t² + 32 t³`.
+
+For `t ≤ 0` (that is `L ≤ 1`) we have `t² ≤ 4/9` and `32 t³ ≤ 0`, so
+`P ≥ 33 - 160/9 = 137/9 > 0`.  For `t ≥ 0` the identity
+`32 t³ - 40 t² + 250/27 = 32 (t - 5/6)² (t + 5/12)` gives
+`P ≥ 33 - 250/27 = 641/27 > 0`. -/
 lemma slopeQuadP_nonneg {L : ℝ} (h0 : (1 / 3 : ℝ) ≤ L) (h1 : L ≤ 9 / 4) :
     0 ≤ slopeQuadP L := by
   have hsh : slopeQuadP L = 33 - 40 * (L - 1) ^ 2 + 32 * (L - 1) ^ 3 := by
     unfold slopeQuadP
     ring
   rw [hsh]
-  have ht0 : (2 / 3 : ℝ) ≤ 1 - L := by linarith
   by_cases hle : L ≤ 1
-  · have hsq : (L - 1) ^ 2 ≤ (2 / 3 : ℝ) ^ 2 := by
-      have := mul_self_le_mul_self (by linarith : L - 1 ≤ 2 / 3)
-      nlinarith [this]
-    have hcube : 32 * (L - 1) ^ 3 ≤ 0 := by
-      have h1' : (L - 1) ^ 3 = (L - 1) * (L - 1) ^ 2 := by ring
-      have h2' : (L - 1) * (L - 1) ^ 2 ≤ 0 :=
+  · have hsq : (L - 1) ^ 2 ≤ 4 / 9 := by
+      have h2' : (1 - L) ^ 2 ≤ (2 / 3 : ℝ) ^ 2 :=
+        mul_self_le_mul_self (by linarith) (by linarith)
+      have h3' : (1 - L) ^ 2 = (L - 1) ^ 2 := by ring
+      rw [h3'] at h2'
+      norm_num at h2'
+      exact h2'
+    have hcube : (L - 1) ^ 3 ≤ 0 := by
+      have h1' : (L - 1) ^ 3 = (L - 1) ^ 2 * (L - 1) := by ring
+      have h2' : (L - 1) ^ 2 * (L - 1) ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) (by linarith)
-      nlinarith
-    nlinarith [hsq, hcube]
-  · have ht : (0 : ℝ) ≤ L - 1 := by linarith
-    have ht1 : L - 1 ≤ 5 / 4 := by linarith
+      rw [h1']
+      exact h2'
+    have hmain : 33 - 40 * (L - 1) ^ 2 + 32 * (L - 1) ^ 3
+        ≥ 33 - 40 * (4 / 9 : ℝ) := by
+      linarith
+    have hconst : 0 < 33 - 40 * (4 / 9 : ℝ) := by norm_num
+    linarith
+  · have ht0 : (0 : ℝ) ≤ L - 1 := by linarith
     have hid : 32 * (L - 1) ^ 3 - 40 * (L - 1) ^ 2 + 250 / 27
         = 32 * ((L - 1) - 5 / 6) ^ 2 * ((L - 1) + 5 / 12) := by ring
-    have hpos : 0 ≤ 32 * ((L - 1) - 5 / 6) ^ 2 * ((L - 1) + 5 / 12) :=
-      mul_nonneg (by positivity) (by linarith)
+    have hpos : 0 ≤ 32 * ((L - 1) - 5 / 6) ^ 2 * ((L - 1) + 5 / 12) := by
+      exact mul_nonneg (by positivity) (by linarith)
     rw [hid] at hpos
-    nlinarith [hpos]
+    have hconst : 0 < 33 - 250 / 27 := by norm_num
+    linarith
 
 /-- `quadPolyTwo` is decreasing in `b` on the region `L ≥ 0`, `P(L) ≥ 0`,
 `9 - 4 L ≥ 0`. -/
@@ -742,7 +785,7 @@ theorem quadPolyTwo_pos_r1 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     exact exp_le_three_quarters
   have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
   have hmono : quadPolyTwo ((1059 : ℝ) / 500) L ≤ quadPolyTwo b L :=
-    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])
   have hq : 0 < quadPolyTwo ((1059 : ℝ) / 500) L := by
     refine quadPolyTwo_pos_of_expansion (L0 := ((1 : ℝ) / 3)) (h := ((5 : ℝ) / 12))
       ((183044479 : ℝ) / 6750000) ((35969549 : ℝ) / 450000) ((24421287 : ℝ) / 250000) ((45307903 : ℝ) / 250000) ((-3114519 : ℝ) / 62500)
@@ -762,7 +805,7 @@ theorem quadPolyTwo_pos_r2 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     exact exp_le_ten_sevenths
   have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
   have hmono : quadPolyTwo ((4173 : ℝ) / 1000) L ≤ quadPolyTwo b L :=
-    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])
   have hq : 0 < quadPolyTwo ((4173 : ℝ) / 1000) L := by
     refine quadPolyTwo_pos_of_expansion (L0 := ((3 : ℝ) / 4)) (h := ((19 : ℝ) / 28))
       ((320911751 : ℝ) / 32000000) ((97620717 : ℝ) / 3200000) ((921047917 : ℝ) / 4000000) ((219161787 : ℝ) / 1000000) ((-15970071 : ℝ) / 250000)
@@ -782,7 +825,7 @@ theorem quadPolyTwo_pos_r3 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     exact exp_le_twelve_sevenths
   have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
   have hmono : quadPolyTwo ((5553 : ℝ) / 1000) L ≤ quadPolyTwo b L :=
-    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])
   have hq : 0 < quadPolyTwo ((5553 : ℝ) / 1000) L := by
     refine quadPolyTwo_pos_of_expansion (L0 := ((10 : ℝ) / 7)) (h := ((2 : ℝ) / 7))
       ((18194003 : ℝ) / 2401000) ((1531099949 : ℝ) / 3430000) ((3235727059 : ℝ) / 4900000) ((1169689473 : ℝ) / 7000000) ((-13588191 : ℝ) / 250000)
@@ -802,7 +845,7 @@ theorem quadPolyTwo_pos_r4 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     exact exp_le_fifteen_eighths
   have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
   have hmono : quadPolyTwo ((6521 : ℝ) / 1000) L ≤ quadPolyTwo b L :=
-    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])
   have hq : 0 < quadPolyTwo ((6521 : ℝ) / 1000) L := by
     refine quadPolyTwo_pos_of_expansion (L0 := ((12 : ℝ) / 7)) (h := ((9 : ℝ) / 56))
       ((392212633 : ℝ) / 15006250) ((37059840939 : ℝ) / 42875000) ((12504961977 : ℝ) / 12250000) ((1677259889 : ℝ) / 7000000) ((-9644559 : ℝ) / 250000)
@@ -822,7 +865,7 @@ theorem quadPolyTwo_pos_r5 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     exact exp_le_two
   have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
   have hmono : quadPolyTwo ((739 : ℝ) / 100) L ≤ quadPolyTwo b L :=
-    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])
   have hq : 0 < quadPolyTwo ((739 : ℝ) / 100) L := by
     refine quadPolyTwo_pos_of_expansion (L0 := ((15 : ℝ) / 8)) (h := ((1 : ℝ) / 8))
       ((558043 : ℝ) / 16384) ((33574803 : ℝ) / 25600) ((11708947 : ℝ) / 8000) ((3782941 : ℝ) / 10000) ((-45079 : ℝ) / 2500)
@@ -842,7 +885,7 @@ theorem quadPolyTwo_pos_r6 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     exact exp_le_twentyone_tenths
   have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
   have hmono : quadPolyTwo ((8167 : ℝ) / 1000) L ≤ quadPolyTwo b L :=
-    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])
   have hq : 0 < quadPolyTwo ((8167 : ℝ) / 1000) L := by
     refine quadPolyTwo_pos_of_expansion_nonneg (L0 := ((2 : ℝ)))
       ((10756361 : ℝ) / 125000) ((94623939 : ℝ) / 50000) ((1006009669 : ℝ) / 500000) ((554057447 : ℝ) / 1000000) ((1363889 : ℝ) / 250000)
@@ -861,7 +904,7 @@ theorem quadPolyTwo_pos_r7 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     exact exp_le_nine_quarters
   have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
   have hmono : quadPolyTwo ((1186 : ℝ) / 125) L ≤ quadPolyTwo b L :=
-    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])
   have hq : 0 < quadPolyTwo ((1186 : ℝ) / 125) L := by
     refine quadPolyTwo_pos_of_expansion_nonneg (L0 := ((21 : ℝ) / 10))
       ((1776324083 : ℝ) / 19531250) ((5617782147 : ℝ) / 1953125) ((1213062186 : ℝ) / 390625) ((74573308 : ℝ) / 78125) ((882384 : ℝ) / 15625)
@@ -870,34 +913,42 @@ theorem quadPolyTwo_pos_r7 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     ring
   linarith
 
-/-- `slopeQuadQ` is strictly increasing on `[9/4, 4]`. -/
+/-- `slopeQuadQ` is increasing on `[9/4, 4]`: writing `u = L - 9/4` and
+`v = L0 - 9/4` the difference `Q(L) - Q(L0)` is
+`(L - L0) (411 + 444 (u + v) + 96 (u² + uv + v²))`. -/
 lemma slopeQuadQ_mono {L L0 : ℝ} (hL0 : (9 / 4 : ℝ) ≤ L0) (h0' : L0 ≤ L) (h1 : L ≤ 4) :
     slopeQuadQ L0 ≤ slopeQuadQ L := by
-  have hfac : 0 ≤ 96 * (L ^ 2 + L * L0 + L0 ^ 2) - 204 * (L + L0) - 129 := by
-    have h1' : L0 ^ 2 ≤ L ^ 2 := by
-      have hx := mul_self_le_mul_self (by linarith : L0 ≤ L)
-      nlinarith [hx]
-    have h2' : L0 ^ 2 ≤ L * L0 := by
-      have hx := mul_le_mul h0' (by linarith : (0 : ℝ) ≤ L0) (by linarith : (0 : ℝ) ≤ L0)
-        (by linarith : (0 : ℝ) ≤ L0)
-      nlinarith [hx]
-    have h3' : L + L0 ≤ 4 + L0 := by linarith
-    have h4' : 0 ≤ (L0 - 9 / 4) * (288 * L0 + 444) :=
-      mul_nonneg (by linarith) (by positivity)
-    nlinarith
   have hid : slopeQuadQ L - slopeQuadQ L0
       = (L - L0) * (96 * (L ^ 2 + L * L0 + L0 ^ 2) - 204 * (L + L0) - 129) := by
     unfold slopeQuadQ
     ring
-  rw [hid]
+  have hfac : 0 ≤ 96 * (L ^ 2 + L * L0 + L0 ^ 2) - 204 * (L + L0) - 129 := by
+    have hid2 : 96 * (L ^ 2 + L * L0 + L0 ^ 2) - 204 * (L + L0) - 129
+        = 411 + 444 * ((L - 9 / 4) + (L0 - 9 / 4)) +
+            96 * ((L - 9 / 4) ^ 2 + (L - 9 / 4) * (L0 - 9 / 4) + (L0 - 9 / 4) ^ 2) := by
+      ring
+    rw [hid2]
+    have hu : 0 ≤ L - 9 / 4 := by linarith
+    have hv : 0 ≤ L0 - 9 / 4 := by linarith
+    have hsq1 : 0 ≤ (L - 9 / 4) ^ 2 := sq_nonneg _
+    have hsq2 : 0 ≤ (L0 - 9 / 4) ^ 2 := sq_nonneg _
+    have hpr : 0 ≤ (L - 9 / 4) * (L0 - 9 / 4) := mul_nonneg hu hv
+    have hsum : 0 ≤ (L - 9 / 4) + (L0 - 9 / 4) := by linarith
+    linarith
+  have hid3 : slopeQuadQ L - slopeQuadQ L0
+      = (L - L0) * (96 * (L ^ 2 + L * L0 + L0 ^ 2) - 204 * (L + L0) - 129) := hid
+  rw [hid3]
   exact mul_nonneg (by linarith) hfac
 
-/-- `slopeQuadR` is increasing for positive arguments. -/
+/-- `slopeQuadR` is increasing for arguments at least `9/4`. -/
 lemma slopeQuadR_mono {L L0 : ℝ} (hL0 : (9 / 4 : ℝ) ≤ L0) (h0' : L0 ≤ L) :
     slopeQuadR L0 ≤ slopeQuadR L := by
   have hid : slopeQuadR L - slopeQuadR L0 = (L - L0) * (1056 * (L + L0) + 360) := by
     unfold slopeQuadR
     ring
+  have hLpos : 0 ≤ L := by linarith
+  have hL0pos : 0 ≤ L0 := by linarith
+  have hsum : 0 ≤ L + L0 := by linarith
   rw [hid]
   exact mul_nonneg (by linarith) (by positivity)
 
@@ -907,15 +958,21 @@ cancels, leaving `4 L quadPoly = R(L) + b L Q(L)`. -/
 theorem quadPoly_pos_witness9 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
     (h0 : (9 / 4 : ℝ) ≤ L) (h1 : L ≤ 4) :
     0 < quadPoly b L (9 / (2 * L)) := by
-  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hLpos : 0 < L := by linarith
+  have hLne : L ≠ 0 := by linarith
+  have h2L : (2 : ℝ) * L ≠ 0 := by
+    intro h
+    have h3' : L = 0 := by linarith
+    exact hLne h3'
   have hid : 4 * L * quadPoly b L (9 / (2 * L)) = slopeQuadR L + b * L * slopeQuadQ L := by
-    have hLne : L ≠ 0 := by linarith
     unfold quadPoly quadA quadB quadC slopeQuadR slopeQuadQ
-    field_simp [hLne] <;> ring
+    field_simp [h2L]
+    ring
   have hmain : 0 < 4 * L * quadPoly b L (9 / (2 * L)) := by
     rw [hid]
     rcases le_total L (253 / 100) with hA | hA
     · have hb13 : b ≤ 13 := by
+        have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
         rw [← hexpL]
         exact le_trans (Real.exp_le_exp.mpr (by linarith)) exp_le_two_fiftythree
       have hQmono : slopeQuadQ (9 / 4) ≤ slopeQuadQ L :=
@@ -933,27 +990,28 @@ theorem quadPoly_pos_witness9 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
         have h2' := mul_le_mul_of_nonneg_right (by linarith : L ≤ 253 / 100)
           (by norm_num : (0 : ℝ) ≤ 13)
         linarith
-      have hstep1 : b * L * (-(297 / 2)) ≤ b * L * slopeQuadQ L := by
-        have hq : -(297 / 2) ≤ slopeQuadQ L := by linarith [hQmono, hQ0]
-        exact mul_le_mul_of_nonneg_left (by positivity) hq
+      have hq : -(297 / 2) ≤ slopeQuadQ L := by linarith [hQmono, hQ0]
+      have hstep1 : b * L * (-(297 / 2)) ≤ b * L * slopeQuadQ L :=
+        mul_le_mul_of_nonneg_left hq (by positivity)
       have hstep2 : 13 * (253 / 100) * (-(297 / 2)) ≤ b * L * (-(297 / 2)) :=
-        mul_le_mul_of_nonpos_right (by norm_num) hBL
-      have h1' : 5850 ≤ slopeQuadR L := by linarith [hRmono, hR0]
-      have h2' : 13 * (253 / 100) * (-(297 / 2)) ≤ b * L * slopeQuadQ L :=
+        mul_le_mul_of_nonpos_right hBL (by norm_num)
+      have hstep3 : 13 * (253 / 100) * (-(297 / 2)) ≤ b * L * slopeQuadQ L :=
         le_trans hstep2 hstep1
-      have h3' : (0 : ℝ) < 5850 + 13 * (253 / 100) * (-(297 / 2)) := by norm_num
+      have hRpos : 5850 ≤ slopeQuadR L := by linarith [hRmono, hR0]
+      have hpos : (0 : ℝ) < 5850 + 13 * (253 / 100) * (-(297 / 2)) := by norm_num
       linarith
     · have hQmono : slopeQuadQ (253 / 100) ≤ slopeQuadQ L :=
         slopeQuadQ_mono (by linarith) (by linarith) (by linarith)
       have hRmono : slopeQuadR (253 / 100) ≤ slopeQuadR L :=
         slopeQuadR_mono (by linarith) (by linarith)
-      have h1' : 0 < slopeQuadQ L := by
+      have hQpos : 0 < slopeQuadQ L := by
         have hx : 0 < slopeQuadQ (253 / 100) := by
           unfold slopeQuadQ
           norm_num
         linarith
-      have h2' : 0 ≤ b * L * slopeQuadQ L := by positivity
-      have h3' : 0 < slopeQuadR L := by
+      have hBL : 0 ≤ b * L := by positivity
+      have hQprod : 0 ≤ b * L * slopeQuadQ L := by positivity
+      have hRpos : 0 < slopeQuadR L := by
         have hx : 0 < slopeQuadR (253 / 100) := by
           unfold slopeQuadR
           norm_num
@@ -1002,7 +1060,7 @@ theorem quadDisc_pos_of_base (b : ℝ) (hbbig : Real.exp (1 / Real.exp 1) < b) :
     have hq : 0 < quadPolyTwo b (Real.log b) :=
       quadPolyTwo_pos_of_log_small b (Real.log b) hb rfl hL0 hA
     have hid : 2 * quadPoly b (Real.log b) 2 = quadPolyTwo b (Real.log b) := by
-      unfold quadPolyTwo slopeQuadP
+      unfold quadPoly quadA quadB quadC quadPolyTwo slopeQuadP
       ring
     rw [hid] at hq
     have hq' : 0 < quadPoly b (Real.log b) 2 := by linarith

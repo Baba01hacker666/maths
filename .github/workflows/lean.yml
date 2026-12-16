@@ -50,7 +50,10 @@ jobs:
           for f in Tools/TetrationC2/scratch/*.lean; do
             [ -e "$f" ] || continue
             echo "===== $f ====="
-            lake env lean "$f" 2>&1
-            echo "===== exit: $? ====="
+            lake env lean "$f" 2>&1 | tee /tmp/scratch.log
+            echo "===== exit: ${PIPESTATUS[0]} ====="
+            grep -n "error:" /tmp/scratch.log | head -40 | while IFS= read -r line; do
+              echo "::warning title=Lean scratch::${line}"
+            done
           done
           exit 0
