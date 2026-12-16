@@ -113,6 +113,30 @@ smaller of the two roots when `A < 0`. -/
 def IsPhysicalBranch (b L a1 : ℝ) : Prop :=
   quadPoly b L a1 = 0 ∧ 0 < a1 ∧ 0 < 2 * quadA b L * a1 + quadB b L
 
+/-- The cubic `P(L) = 32 L³ - 136 L² + 176 L - 39` that appears when the
+slope quadratic is evaluated at the witness `x₀ = 2`; it is positive on the
+whole tetration range `1 / exp 1 ≤ L ≤ 9 / 4`. -/
+noncomputable def slopeQuadP (L : ℝ) : ℝ :=
+  32 * L ^ 3 - 136 * L ^ 2 + 176 * L - 39
+
+/-- Twice `quadPoly b L 2`, written in the manifestly decreasing form
+`256 L² + 4 - b L P(L) - b² L³ (9 - 4 L)`.  For `P(L) > 0` and `L ≤ 9/4`
+this expression decreases as `b` increases, which is what makes the compact
+range `1 / exp 1 < log b < 4` tractable. -/
+noncomputable def quadPolyTwo (b L : ℝ) : ℝ :=
+  256 * L ^ 2 + 4 - b * L * slopeQuadP L - b ^ 2 * L ^ 3 * (9 - 4 * L)
+
+/-- The cubic `Q(L) = 96 L³ - 204 L² - 129 L + 81` that appears when the slope
+quadratic is evaluated at the witness `x₀ = 9 / (2 L)`; it is strictly
+increasing on `[9/4, 4]` and vanishes just above `L = 5/2`. -/
+noncomputable def slopeQuadQ (L : ℝ) : ℝ :=
+  96 * L ^ 3 - 204 * L ^ 2 - 129 * L + 81
+
+/-- The quadratic `R(L) = 1056 L² + 360 L - 306` that appears alongside
+`slopeQuadQ` in the witness identity at `x₀ = 9 / (2 L)`. -/
+noncomputable def slopeQuadR (L : ℝ) : ℝ :=
+  1056 * L ^ 2 + 360 * L - 306
+
 /-- `tet6` and `tet6Deriv` have the expected first and second derivatives. -/
 def DerivativeStatement : Prop :=
   ∀ b L a1 : ℝ,

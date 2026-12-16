@@ -521,6 +521,506 @@ theorem physSlope_is_physical_of_large (b : ℝ)
   exact physSlope_is_physical_of_base b hbbig
     (quadDisc_pos_of_large b (Real.log b) hb rfl hLlarge)
 
+/-! ### The compact range `1 / exp 1 < log b < 4`
+
+The discriminant identity `Δ = (2 A x₀ + B)² - 4 A Q(x₀)` reduces `Δ > 0` to
+finding a witness `x₀` with `quadPoly b L x₀ > 0`.  Two witnesses are used.
+
+* `x₀ = 2` on `1/3 ≤ L ≤ 9/4`.  There `2 * quadPoly b L 2 = quadPolyTwo b L`
+  is strictly decreasing in `b` (because `P(L) > 0` and `9 - 4 L ≥ 0`), so a
+  rational upper bound for `b = exp L` is enough.
+* `x₀ = 9 / (2 L)` on `9/4 < L < 4`.  There the `b²` term cancels and the
+  expression is linear in `b`.
+
+All the estimates are exact rational arithmetic; the numbers are reproduced by
+`Tools/TetrationC2/scripts/plan_regimes.py` and `scripts/emit_regimes.py`. -/
+
+section CompactRange
+
+/-- Taylor upper bound for the exponential on `[0, 1]`: the sum of the first six
+terms of the exponential series together with the first omitted tail term. -/
+lemma exp_le_taylor6 (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+    Real.exp x ≤ (1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24 + x ^ 5 / 120) +
+      x ^ 6 * (7 / 4320) := by
+  have h := Real.exp_bound' hx0 hx1 (n := 6) (by norm_num)
+  have hs : (∑ m ∈ Finset.range 6, x ^ m / m.factorial)
+      = 1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24 + x ^ 5 / 120 := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+  rw [hs] at h
+  convert h using 1 <;> norm_num
+
+/-- The decimal upper bound `exp 1 < 2.7182818286`. -/
+lemma exp_one_le_d9 : Real.exp 1 ≤ 27182818286 / 10 ^ 10 := le_of_lt Real.exp_one_lt_d9
+
+/-- `exp 2 ≤ (2.7182818286)²`. -/
+lemma exp_two_le_d9sq : Real.exp 2 ≤ (27182818286 / 10 ^ 10) ^ 2 := by
+  rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+  exact mul_le_mul exp_one_le_d9 exp_one_le_d9 (Real.exp_pos 1) (by positivity)
+
+/-- `exp (3/4) ≤ 1059/500`. -/
+lemma exp_le_three_quarters : Real.exp ((3 : ℝ) / 4) ≤ 1059/500 := by
+  have h := exp_le_taylor6 ((3 : ℝ) / 4) (by norm_num) (by norm_num)
+  norm_num at h ⊢
+  linarith
+
+/-- `exp (10/7) ≤ 4173/1000`. -/
+lemma exp_le_ten_sevenths : Real.exp ((10 : ℝ) / 7) ≤ 4173/1000 := by
+  have h1 := exp_one_le_d9
+  have h2 := exp_le_taylor6 ((10 : ℝ) / 7 - 1) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((10 : ℝ) / 7) = Real.exp 1 * Real.exp ((10 : ℝ) / 7 - 1) := by
+    rw [show (10 : ℝ) / 7 = 1 + ((10 : ℝ) / 7 - 1) by ring, Real.exp_add]
+  rw [h3]
+  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
+  have h5 := mul_le_of_nonneg_right h2 (by positivity)
+  norm_num at h4 h5 ⊢
+  linarith
+
+/-- `exp (12/7) ≤ 5553/1000`. -/
+lemma exp_le_twelve_sevenths : Real.exp ((12 : ℝ) / 7) ≤ 5553/1000 := by
+  have h1 := exp_one_le_d9
+  have h2 := exp_le_taylor6 ((12 : ℝ) / 7 - 1) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((12 : ℝ) / 7) = Real.exp 1 * Real.exp ((12 : ℝ) / 7 - 1) := by
+    rw [show (12 : ℝ) / 7 = 1 + ((12 : ℝ) / 7 - 1) by ring, Real.exp_add]
+  rw [h3]
+  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
+  have h5 := mul_le_of_nonneg_right h2 (by positivity)
+  norm_num at h4 h5 ⊢
+  linarith
+
+/-- `exp (15/8) ≤ 6521/1000`. -/
+lemma exp_le_fifteen_eighths : Real.exp ((15 : ℝ) / 8) ≤ 6521/1000 := by
+  have h1 := exp_one_le_d9
+  have h2 := exp_le_taylor6 ((15 : ℝ) / 8 - 1) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((15 : ℝ) / 8) = Real.exp 1 * Real.exp ((15 : ℝ) / 8 - 1) := by
+    rw [show (15 : ℝ) / 8 = 1 + ((15 : ℝ) / 8 - 1) by ring, Real.exp_add]
+  rw [h3]
+  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
+  have h5 := mul_le_of_nonneg_right h2 (by positivity)
+  norm_num at h4 h5 ⊢
+  linarith
+
+/-- `exp 2 ≤ 739/100`. -/
+lemma exp_le_two : Real.exp 2 ≤ 739/100 := by
+  have h := exp_two_le_d9sq
+  norm_num at h ⊢
+  linarith
+
+/-- `exp (21/10) ≤ 8167/1000`. -/
+lemma exp_le_twentyone_tenths : Real.exp ((21 : ℝ) / 10) ≤ 8167/1000 := by
+  have h1 := exp_two_le_d9sq
+  have h2 := exp_le_taylor6 ((21 : ℝ) / 10 - 2) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((21 : ℝ) / 10) = Real.exp 2 * Real.exp ((21 : ℝ) / 10 - 2) := by
+    rw [show (21 : ℝ) / 10 = 2 + ((21 : ℝ) / 10 - 2) by ring, Real.exp_add]
+  rw [h3]
+  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
+  have h5 := mul_le_of_nonneg_right h2 (by positivity)
+  norm_num at h4 h5 ⊢
+  linarith
+
+/-- `exp (9/4) ≤ 1186/125`. -/
+lemma exp_le_nine_quarters : Real.exp ((9 : ℝ) / 4) ≤ 1186/125 := by
+  have h1 := exp_two_le_d9sq
+  have h2 := exp_le_taylor6 ((9 : ℝ) / 4 - 2) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((9 : ℝ) / 4) = Real.exp 2 * Real.exp ((9 : ℝ) / 4 - 2) := by
+    rw [show (9 : ℝ) / 4 = 2 + ((9 : ℝ) / 4 - 2) by ring, Real.exp_add]
+  rw [h3]
+  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
+  have h5 := mul_le_of_nonneg_right h2 (by positivity)
+  norm_num at h4 h5 ⊢
+  linarith
+
+/-- `exp (253/100) ≤ 13`. -/
+lemma exp_le_two_fiftythree : Real.exp ((253 : ℝ) / 100) ≤ 13 := by
+  have h1 := exp_two_le_d9sq
+  have h2 := exp_le_taylor6 ((253 : ℝ) / 100 - 2) (by norm_num) (by norm_num)
+  have h3 : Real.exp ((253 : ℝ) / 100) = Real.exp 2 * Real.exp ((253 : ℝ) / 100 - 2) := by
+    rw [show (253 : ℝ) / 100 = 2 + ((253 : ℝ) / 100 - 2) by ring, Real.exp_add]
+  rw [h3]
+  have h4 := mul_le_of_nonneg_right h1 (Real.exp_pos _)
+  have h5 := mul_le_of_nonneg_right h2 (by positivity)
+  norm_num at h4 h5 ⊢
+  linarith
+
+/-- The cubic `P(L) = 32 L³ - 136 L² + 176 L - 39` is nonnegative on
+`[1/3, 9/4]`.  Writing `t = L - 1` one has `P = 33 - 40 t² + 32 t³`; for
+`t ≥ 0` the identity `32 t³ - 40 t² + 250/27 = 32 (t - 5/6)² (t + 5/12)` gives
+the bound, and for `t ≤ 0` the cubic term is nonpositive. -/
+lemma slopeQuadP_nonneg {L : ℝ} (h0 : (1 / 3 : ℝ) ≤ L) (h1 : L ≤ 9 / 4) :
+    0 ≤ slopeQuadP L := by
+  have hsh : slopeQuadP L = 33 - 40 * (L - 1) ^ 2 + 32 * (L - 1) ^ 3 := by
+    unfold slopeQuadP
+    ring
+  rw [hsh]
+  have ht0 : (2 / 3 : ℝ) ≤ 1 - L := by linarith
+  by_cases hle : L ≤ 1
+  · have hsq : (L - 1) ^ 2 ≤ (2 / 3 : ℝ) ^ 2 := by
+      have := mul_self_le_mul_self (by linarith : L - 1 ≤ 2 / 3)
+      nlinarith [this]
+    have hcube : 32 * (L - 1) ^ 3 ≤ 0 := by
+      have h1' : (L - 1) ^ 3 = (L - 1) * (L - 1) ^ 2 := by ring
+      have h2' : (L - 1) * (L - 1) ^ 2 ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) (by linarith)
+      nlinarith
+    nlinarith [hsq, hcube]
+  · have ht : (0 : ℝ) ≤ L - 1 := by linarith
+    have ht1 : L - 1 ≤ 5 / 4 := by linarith
+    have hid : 32 * (L - 1) ^ 3 - 40 * (L - 1) ^ 2 + 250 / 27
+        = 32 * ((L - 1) - 5 / 6) ^ 2 * ((L - 1) + 5 / 12) := by ring
+    have hpos : 0 ≤ 32 * ((L - 1) - 5 / 6) ^ 2 * ((L - 1) + 5 / 12) :=
+      mul_nonneg (by positivity) (by linarith)
+    rw [hid] at hpos
+    nlinarith [hpos]
+
+/-- `quadPolyTwo` is decreasing in `b` on the region `L ≥ 0`, `P(L) ≥ 0`,
+`9 - 4 L ≥ 0`. -/
+lemma quadPolyTwo_mono {b B L : ℝ} (hB : b ≤ B) (hL : 0 ≤ L)
+    (hP : 0 ≤ slopeQuadP L) (h94 : 0 ≤ 9 - 4 * L) :
+    quadPolyTwo B L ≤ quadPolyTwo b L := by
+  have h1 : 0 ≤ B - b := by linarith
+  have h2 : 0 ≤ L * slopeQuadP L := mul_nonneg hL hP
+  have h3 : 0 ≤ L ^ 3 := by positivity
+  have h4 : 0 ≤ B + b := by linarith
+  have h5 : 0 ≤ (B - b) * (L * slopeQuadP L) := mul_nonneg h1 h2
+  have h6 : 0 ≤ (B - b) * (B + b) * L ^ 3 * (9 - 4 * L) :=
+    mul_nonneg (mul_nonneg (mul_nonneg h1 h4) h3) h94
+  have hid : quadPolyTwo b L - quadPolyTwo B L
+      = (B - b) * (L * slopeQuadP L) + (B - b) * (B + b) * L ^ 3 * (9 - 4 * L) := by
+    unfold quadPolyTwo slopeQuadP
+    ring
+  rw [hid]
+  exact add_nonneg h5 h6
+
+/-- A quartic that is written in the shifted variable `t = L - L0` with a
+nonpositive leading coefficient is bounded below by its constant term on
+`[L0, L0 + h]`, provided the folded coefficient `a₃ + a₄ h` is nonnegative.
+Indeed `a₄ t⁴ ≥ a₄ h t³` for `0 ≤ t ≤ h`. -/
+lemma quadPolyTwo_pos_of_expansion {b L : ℝ} {L0 h : ℝ} (a0 a1 a2 a3 a4 : ℝ)
+    (hL0 : L0 ≤ L) (hL1 : L ≤ L0 + h) (h0 : 0 < a0) (h1 : 0 ≤ a1) (h2 : 0 ≤ a2)
+    (h4 : a4 ≤ 0) (h3 : 0 ≤ a3 + a4 * h)
+    (hexp : quadPolyTwo b L
+      = a0 + a1 * (L - L0) + a2 * (L - L0) ^ 2 + a3 * (L - L0) ^ 3 + a4 * (L - L0) ^ 4) :
+    0 < quadPolyTwo b L := by
+  have ht0 : 0 ≤ L - L0 := by linarith
+  have hth : L - L0 ≤ h := by linarith
+  have hp3 : 0 ≤ (L - L0) ^ 3 := by positivity
+  have hp4 : (L - L0) ^ 4 ≤ h * (L - L0) ^ 3 := by
+    have hx := mul_le_mul_of_nonneg_right hth hp3
+    nlinarith [hx]
+  have hfold : a4 * (L - L0) ^ 4 ≥ a4 * (h * (L - L0) ^ 3) := by
+    have hx := mul_le_mul_of_nonpos_right h4 hp4
+    nlinarith [hx]
+  have hA : 0 ≤ a1 * (L - L0) := mul_nonneg h1 ht0
+  have hB : 0 ≤ a2 * (L - L0) ^ 2 := mul_nonneg h2 (by positivity)
+  have hC : 0 ≤ (a3 + a4 * h) * (L - L0) ^ 3 := mul_nonneg h3 hp3
+  have hD : 0 ≤ a3 * (L - L0) ^ 3 + a4 * (L - L0) ^ 4 := by nlinarith [hfold, hC]
+  rw [hexp]
+  nlinarith [hA, hB, hD, h0]
+
+/-- The same estimate for a quartic whose coefficients are all nonnegative. -/
+lemma quadPolyTwo_pos_of_expansion_nonneg {b L : ℝ} {L0 : ℝ} (a0 a1 a2 a3 a4 : ℝ)
+    (hL0 : L0 ≤ L) (h0 : 0 < a0) (h1 : 0 ≤ a1) (h2 : 0 ≤ a2) (h3 : 0 ≤ a3)
+    (h4 : 0 ≤ a4)
+    (hexp : quadPolyTwo b L
+      = a0 + a1 * (L - L0) + a2 * (L - L0) ^ 2 + a3 * (L - L0) ^ 3 + a4 * (L - L0) ^ 4) :
+    0 < quadPolyTwo b L := by
+  have ht0 : 0 ≤ L - L0 := by linarith
+  have hA : 0 ≤ a1 * (L - L0) := mul_nonneg h1 ht0
+  have hB : 0 ≤ a2 * (L - L0) ^ 2 := mul_nonneg h2 (by positivity)
+  have hC : 0 ≤ a3 * (L - L0) ^ 3 := mul_nonneg h3 (by positivity)
+  have hD : 0 ≤ a4 * (L - L0) ^ 4 := mul_nonneg h4 (by positivity)
+  rw [hexp]
+  nlinarith [hA, hB, hC, hD, h0]
+
+/-- `quadPolyTwo b L > 0` when `L` lies in `[1/3, 3/4]` and `b = exp L`. -/
+theorem quadPolyTwo_pos_r1 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : ((1 : ℝ) / 3) ≤ L) (h1 : L ≤ ((3 : ℝ) / 4)) :
+    0 < quadPolyTwo b L := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hbB : b ≤ ((1059 : ℝ) / 500) := by
+    rw [← hexpL]
+    exact exp_le_three_quarters
+  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
+  have hmono : quadPolyTwo ((1059 : ℝ) / 500) L ≤ quadPolyTwo b L :=
+    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+  have hq : 0 < quadPolyTwo ((1059 : ℝ) / 500) L := by
+    refine quadPolyTwo_pos_of_expansion (L0 := ((1 : ℝ) / 3)) (h := ((5 : ℝ) / 12))
+      ((183044479 : ℝ) / 6750000) ((35969549 : ℝ) / 450000) ((24421287 : ℝ) / 250000) ((45307903 : ℝ) / 250000) ((-3114519 : ℝ) / 62500)
+      h0 (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) ?_
+    unfold quadPolyTwo slopeQuadP
+    ring
+  linarith
+
+/-- `quadPolyTwo b L > 0` when `L` lies in `[3/4, 10/7]` and `b = exp L`. -/
+theorem quadPolyTwo_pos_r2 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : ((3 : ℝ) / 4) ≤ L) (h1 : L ≤ ((10 : ℝ) / 7)) :
+    0 < quadPolyTwo b L := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hbB : b ≤ ((4173 : ℝ) / 1000) := by
+    rw [← hexpL]
+    exact exp_le_ten_sevenths
+  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
+  have hmono : quadPolyTwo ((4173 : ℝ) / 1000) L ≤ quadPolyTwo b L :=
+    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+  have hq : 0 < quadPolyTwo ((4173 : ℝ) / 1000) L := by
+    refine quadPolyTwo_pos_of_expansion (L0 := ((3 : ℝ) / 4)) (h := ((19 : ℝ) / 28))
+      ((320911751 : ℝ) / 32000000) ((97620717 : ℝ) / 3200000) ((921047917 : ℝ) / 4000000) ((219161787 : ℝ) / 1000000) ((-15970071 : ℝ) / 250000)
+      h0 (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) ?_
+    unfold quadPolyTwo slopeQuadP
+    ring
+  linarith
+
+/-- `quadPolyTwo b L > 0` when `L` lies in `[10/7, 12/7]` and `b = exp L`. -/
+theorem quadPolyTwo_pos_r3 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : ((10 : ℝ) / 7) ≤ L) (h1 : L ≤ ((12 : ℝ) / 7)) :
+    0 < quadPolyTwo b L := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hbB : b ≤ ((5553 : ℝ) / 1000) := by
+    rw [← hexpL]
+    exact exp_le_twelve_sevenths
+  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
+  have hmono : quadPolyTwo ((5553 : ℝ) / 1000) L ≤ quadPolyTwo b L :=
+    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+  have hq : 0 < quadPolyTwo ((5553 : ℝ) / 1000) L := by
+    refine quadPolyTwo_pos_of_expansion (L0 := ((10 : ℝ) / 7)) (h := ((2 : ℝ) / 7))
+      ((18194003 : ℝ) / 2401000) ((1531099949 : ℝ) / 3430000) ((3235727059 : ℝ) / 4900000) ((1169689473 : ℝ) / 7000000) ((-13588191 : ℝ) / 250000)
+      h0 (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) ?_
+    unfold quadPolyTwo slopeQuadP
+    ring
+  linarith
+
+/-- `quadPolyTwo b L > 0` when `L` lies in `[12/7, 15/8]` and `b = exp L`. -/
+theorem quadPolyTwo_pos_r4 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : ((12 : ℝ) / 7) ≤ L) (h1 : L ≤ ((15 : ℝ) / 8)) :
+    0 < quadPolyTwo b L := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hbB : b ≤ ((6521 : ℝ) / 1000) := by
+    rw [← hexpL]
+    exact exp_le_fifteen_eighths
+  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
+  have hmono : quadPolyTwo ((6521 : ℝ) / 1000) L ≤ quadPolyTwo b L :=
+    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+  have hq : 0 < quadPolyTwo ((6521 : ℝ) / 1000) L := by
+    refine quadPolyTwo_pos_of_expansion (L0 := ((12 : ℝ) / 7)) (h := ((9 : ℝ) / 56))
+      ((392212633 : ℝ) / 15006250) ((37059840939 : ℝ) / 42875000) ((12504961977 : ℝ) / 12250000) ((1677259889 : ℝ) / 7000000) ((-9644559 : ℝ) / 250000)
+      h0 (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) ?_
+    unfold quadPolyTwo slopeQuadP
+    ring
+  linarith
+
+/-- `quadPolyTwo b L > 0` when `L` lies in `[15/8, 2]` and `b = exp L`. -/
+theorem quadPolyTwo_pos_r5 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : ((15 : ℝ) / 8) ≤ L) (h1 : L ≤ ((2 : ℝ))) :
+    0 < quadPolyTwo b L := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hbB : b ≤ ((739 : ℝ) / 100) := by
+    rw [← hexpL]
+    exact exp_le_two
+  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
+  have hmono : quadPolyTwo ((739 : ℝ) / 100) L ≤ quadPolyTwo b L :=
+    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+  have hq : 0 < quadPolyTwo ((739 : ℝ) / 100) L := by
+    refine quadPolyTwo_pos_of_expansion (L0 := ((15 : ℝ) / 8)) (h := ((1 : ℝ) / 8))
+      ((558043 : ℝ) / 16384) ((33574803 : ℝ) / 25600) ((11708947 : ℝ) / 8000) ((3782941 : ℝ) / 10000) ((-45079 : ℝ) / 2500)
+      h0 (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) ?_
+    unfold quadPolyTwo slopeQuadP
+    ring
+  linarith
+
+/-- `quadPolyTwo b L > 0` when `L` lies in `[2, 21/10]` and `b = exp L`. -/
+theorem quadPolyTwo_pos_r6 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : ((2 : ℝ)) ≤ L) (h1 : L ≤ ((21 : ℝ) / 10)) :
+    0 < quadPolyTwo b L := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hbB : b ≤ ((8167 : ℝ) / 1000) := by
+    rw [← hexpL]
+    exact exp_le_twentyone_tenths
+  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
+  have hmono : quadPolyTwo ((8167 : ℝ) / 1000) L ≤ quadPolyTwo b L :=
+    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+  have hq : 0 < quadPolyTwo ((8167 : ℝ) / 1000) L := by
+    refine quadPolyTwo_pos_of_expansion_nonneg (L0 := ((2 : ℝ)))
+      ((10756361 : ℝ) / 125000) ((94623939 : ℝ) / 50000) ((1006009669 : ℝ) / 500000) ((554057447 : ℝ) / 1000000) ((1363889 : ℝ) / 250000)
+      h0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
+    unfold quadPolyTwo slopeQuadP
+    ring
+  linarith
+
+/-- `quadPolyTwo b L > 0` when `L` lies in `[21/10, 9/4]` and `b = exp L`. -/
+theorem quadPolyTwo_pos_r7 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : ((21 : ℝ) / 10) ≤ L) (h1 : L ≤ ((9 : ℝ) / 4)) :
+    0 < quadPolyTwo b L := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hbB : b ≤ ((1186 : ℝ) / 125) := by
+    rw [← hexpL]
+    exact exp_le_nine_quarters
+  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])
+  have hmono : quadPolyTwo ((1186 : ℝ) / 125) L ≤ quadPolyTwo b L :=
+    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])
+  have hq : 0 < quadPolyTwo ((1186 : ℝ) / 125) L := by
+    refine quadPolyTwo_pos_of_expansion_nonneg (L0 := ((21 : ℝ) / 10))
+      ((1776324083 : ℝ) / 19531250) ((5617782147 : ℝ) / 1953125) ((1213062186 : ℝ) / 390625) ((74573308 : ℝ) / 78125) ((882384 : ℝ) / 15625)
+      h0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_
+    unfold quadPolyTwo slopeQuadP
+    ring
+  linarith
+
+/-- `slopeQuadQ` is strictly increasing on `[9/4, 4]`. -/
+lemma slopeQuadQ_mono {L L0 : ℝ} (hL0 : (9 / 4 : ℝ) ≤ L0) (h0' : L0 ≤ L) (h1 : L ≤ 4) :
+    slopeQuadQ L0 ≤ slopeQuadQ L := by
+  have hfac : 0 ≤ 96 * (L ^ 2 + L * L0 + L0 ^ 2) - 204 * (L + L0) - 129 := by
+    have h1' : L0 ^ 2 ≤ L ^ 2 := by
+      have hx := mul_self_le_mul_self (by linarith : L0 ≤ L)
+      nlinarith [hx]
+    have h2' : L0 ^ 2 ≤ L * L0 := by
+      have hx := mul_le_mul h0' (by linarith : (0 : ℝ) ≤ L0) (by linarith : (0 : ℝ) ≤ L0)
+        (by linarith : (0 : ℝ) ≤ L0)
+      nlinarith [hx]
+    have h3' : L + L0 ≤ 4 + L0 := by linarith
+    have h4' : 0 ≤ (L0 - 9 / 4) * (288 * L0 + 444) :=
+      mul_nonneg (by linarith) (by positivity)
+    nlinarith
+  have hid : slopeQuadQ L - slopeQuadQ L0
+      = (L - L0) * (96 * (L ^ 2 + L * L0 + L0 ^ 2) - 204 * (L + L0) - 129) := by
+    unfold slopeQuadQ
+    ring
+  rw [hid]
+  exact mul_nonneg (by linarith) hfac
+
+/-- `slopeQuadR` is increasing for positive arguments. -/
+lemma slopeQuadR_mono {L L0 : ℝ} (hL0 : (9 / 4 : ℝ) ≤ L0) (h0' : L0 ≤ L) :
+    slopeQuadR L0 ≤ slopeQuadR L := by
+  have hid : slopeQuadR L - slopeQuadR L0 = (L - L0) * (1056 * (L + L0) + 360) := by
+    unfold slopeQuadR
+    ring
+  rw [hid]
+  exact mul_nonneg (by linarith) (by positivity)
+
+/-- The witness `x₀ = 9 / (2 L)` gives a positive value of the slope quadratic
+whenever `9/4 ≤ L ≤ 4` and `b = exp L`: the `b²` term of the quadratic
+cancels, leaving `4 L quadPoly = R(L) + b L Q(L)`. -/
+theorem quadPoly_pos_witness9 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : (9 / 4 : ℝ) ≤ L) (h1 : L ≤ 4) :
+    0 < quadPoly b L (9 / (2 * L)) := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hid : 4 * L * quadPoly b L (9 / (2 * L)) = slopeQuadR L + b * L * slopeQuadQ L := by
+    have hLne : L ≠ 0 := by linarith
+    unfold quadPoly quadA quadB quadC slopeQuadR slopeQuadQ
+    field_simp [hLne] <;> ring
+  have hmain : 0 < 4 * L * quadPoly b L (9 / (2 * L)) := by
+    rw [hid]
+    rcases le_total L (253 / 100) with hA | hA
+    · have hb13 : b ≤ 13 := by
+        rw [← hexpL]
+        exact le_trans (Real.exp_le_exp.mpr (by linarith)) exp_le_two_fiftythree
+      have hQmono : slopeQuadQ (9 / 4) ≤ slopeQuadQ L :=
+        slopeQuadQ_mono (by linarith) (by linarith) (by linarith)
+      have hRmono : slopeQuadR (9 / 4) ≤ slopeQuadR L :=
+        slopeQuadR_mono (by linarith) (by linarith)
+      have hQ0 : slopeQuadQ (9 / 4) = -(297 / 2) := by
+        unfold slopeQuadQ
+        norm_num
+      have hR0 : slopeQuadR (9 / 4) = 5850 := by
+        unfold slopeQuadR
+        norm_num
+      have hBL : 13 * (253 / 100) ≤ b * L := by
+        have h1' := mul_le_mul_of_nonneg_right (by linarith : b ≤ 13) (by linarith : (0 : ℝ) ≤ L)
+        have h2' := mul_le_mul_of_nonneg_right (by linarith : L ≤ 253 / 100)
+          (by norm_num : (0 : ℝ) ≤ 13)
+        linarith
+      have hstep1 : b * L * (-(297 / 2)) ≤ b * L * slopeQuadQ L := by
+        have hq : -(297 / 2) ≤ slopeQuadQ L := by linarith [hQmono, hQ0]
+        exact mul_le_mul_of_nonneg_left (by positivity) hq
+      have hstep2 : 13 * (253 / 100) * (-(297 / 2)) ≤ b * L * (-(297 / 2)) :=
+        mul_le_mul_of_nonpos_right (by norm_num) hBL
+      have h1' : 5850 ≤ slopeQuadR L := by linarith [hRmono, hR0]
+      have h2' : 13 * (253 / 100) * (-(297 / 2)) ≤ b * L * slopeQuadQ L :=
+        le_trans hstep2 hstep1
+      have h3' : (0 : ℝ) < 5850 + 13 * (253 / 100) * (-(297 / 2)) := by norm_num
+      linarith
+    · have hQmono : slopeQuadQ (253 / 100) ≤ slopeQuadQ L :=
+        slopeQuadQ_mono (by linarith) (by linarith) (by linarith)
+      have hRmono : slopeQuadR (253 / 100) ≤ slopeQuadR L :=
+        slopeQuadR_mono (by linarith) (by linarith)
+      have h1' : 0 < slopeQuadQ L := by
+        have hx : 0 < slopeQuadQ (253 / 100) := by
+          unfold slopeQuadQ
+          norm_num
+        linarith
+      have h2' : 0 ≤ b * L * slopeQuadQ L := by positivity
+      have h3' : 0 < slopeQuadR L := by
+        have hx : 0 < slopeQuadR (253 / 100) := by
+          unfold slopeQuadR
+          norm_num
+        linarith
+      linarith
+  exact (mul_pos_iff.mp hmain).2
+
+/-- `quadPolyTwo b L > 0` for `1/3 ≤ L ≤ 9/4` and `b = exp L`, obtained by
+splitting the interval into seven rational regimes. -/
+theorem quadPolyTwo_pos_of_log_small (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (h0 : (1 / 3 : ℝ) ≤ L) (h1 : L ≤ 9 / 4) :
+    0 < quadPolyTwo b L := by
+  rcases le_total L (3 / 4) with hA | hA
+  · exact quadPolyTwo_pos_r1 b L hb hL h0 hA
+  rcases le_total L (10 / 7) with hB | hB
+  · exact quadPolyTwo_pos_r2 b L hb hL hA hB
+  rcases le_total L (12 / 7) with hC | hC
+  · exact quadPolyTwo_pos_r3 b L hb hL hB hC
+  rcases le_total L (15 / 8) with hD | hD
+  · exact quadPolyTwo_pos_r4 b L hb hL hC hD
+  rcases le_total L 2 with hE | hE
+  · exact quadPolyTwo_pos_r5 b L hb hL hD hE
+  rcases le_total L (21 / 10) with hF | hF
+  · exact quadPolyTwo_pos_r6 b L hb hL hE hF
+  exact quadPolyTwo_pos_r7 b L hb hL hF h1
+
+end CompactRange
+
+/-- The discriminant of the compatibility quadratic is strictly positive for
+every base `b > exp (1 / exp 1)`.
+
+The proof splits `L = log b` into the compact range `1/3 ≤ L ≤ 9/4`, where the
+witness `x₀ = 2` works, the middle range `9/4 ≤ L ≤ 4`, where the witness
+`x₀ = 9 / (2 L)` works, and the large range `L ≥ 4`, where the size estimate
+`quadDisc_pos_of_large` applies. -/
+theorem quadDisc_pos_of_base (b : ℝ) (hbbig : Real.exp (1 / Real.exp 1) < b) :
+    0 < quadDisc b (Real.log b) := by
+  have hb : 0 < b := lt_trans (Real.exp_pos _) hbbig
+  have hLbig : (1 / Real.exp 1 : ℝ) < Real.log b := log_gt_inv_exp_of_base b hbbig
+  have hAneg : quadA b (Real.log b) < 0 := quadA_neg b (Real.log b) hb rfl hLbig
+  rcases le_total (Real.log b) (9 / 4) with hA | hA
+  · have hL0 : (1 / 3 : ℝ) ≤ Real.log b := by
+      have h1 : (1 / 3 : ℝ) < 1 / Real.exp 1 :=
+        one_div_lt_one_div_of_lt (Real.exp_pos 1) Real.exp_one_lt_three
+      linarith
+    have hq : 0 < quadPolyTwo b (Real.log b) :=
+      quadPolyTwo_pos_of_log_small b (Real.log b) hb rfl hL0 hA
+    have hid : 2 * quadPoly b (Real.log b) 2 = quadPolyTwo b (Real.log b) := by
+      unfold quadPolyTwo slopeQuadP
+      ring
+    rw [hid] at hq
+    have hq' : 0 < quadPoly b (Real.log b) 2 := by linarith
+    exact quadDisc_pos_of_witness b (Real.log b) 2 hAneg hq'
+  rcases le_total (Real.log b) 4 with hB | hB
+  · have hq : 0 < quadPoly b (Real.log b) (9 / (2 * Real.log b)) :=
+      quadPoly_pos_witness9 b (Real.log b) hb rfl hA hB
+    exact quadDisc_pos_of_witness b (Real.log b) (9 / (2 * Real.log b)) hAneg hq
+  · exact quadDisc_pos_of_large b (Real.log b) hb rfl (by linarith)
+
+/-- For every base `b > exp (1 / exp 1)` the explicit slope `physSlope` is the
+physical branch of the compatibility quadratic: this is the unconditional
+version of `physSlope_is_physical_of_base`. -/
+theorem physSlope_is_physical_of_all (b : ℝ) (hbbig : Real.exp (1 / Real.exp 1) < b) :
+    IsPhysicalBranch b (Real.log b) (physSlope b (Real.log b)) :=
+  physSlope_is_physical_of_base b hbbig (quadDisc_pos_of_base b hbbig)
+
+
 /-- Formal first derivative of `tet6` on ℝ. -/
 theorem tet6_hasDerivAt (b L a1 y : ℝ) :
     HasDerivAt (tet6 b L a1) (tet6Deriv b L a1 y) y := by
