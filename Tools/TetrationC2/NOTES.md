@@ -1,12 +1,12 @@
 # Notes for TetrationC2 (agent scratchpad)
 
 ## Next steps
-- Prove `0 < quadDisc b L` for all `b > e^{1/e}` (with `L = log b`) by
-  exhibiting a witness `x₀` with `quadPoly b L x₀ > 0` and `A < 0`;
-  `quadDisc_pos_of_witness` already reduces Δ to this. `x₀ = 2` works on
-  `1/e < L < 1` by elementary bounds on `exp`, but the large-`L` witness needs
-  sharper size estimates than the ones formalized so far. Then
-  `physSlope_is_physical_of_base` gives the physical root.
+- Prove `0 < quadDisc b L` on the remaining compact range
+  `1/e < L < 4` (large `L ≥ 4` is done). The cleanest route is still a witness
+  `x₀` with `quadPoly b L x₀ > 0`; `quadDisc_pos_of_witness` then gives `Δ > 0`.
+  Numerically `x₀ = 2` works on the whole range with minimum about `16.5` at
+  `L = 1/e`, but the interval bounds need formalizing. This is the last gap in
+  `physSlope_is_physical` for all `b > e^{1/e}`.
 - Prove `0 < tet6 b L a1 y` on `(-1, 1]`, which is needed to differentiate the
   logarithmic branch across the seam.
 - Instantiate `GlobalRegularity.hasDerivAt_piecewise_of_glue` together with the
@@ -14,6 +14,13 @@
   `ContDiffOn ℝ 2 (tetGlobal (tet6 b L a1) L) (Set.Ioi (-2))`.
 
 ## Log
+- 2026-12-16: proved the large-`L` discriminant bound. Added
+  `exp_two_gt_seven`, `exp_four_gt_fortyNine`, `quadB_gt_leading`,
+  `quadA_bound_large`, `quadC_bound_large`, `quadDisc_pos_of_large`, and the
+  corollary `physSlope_is_physical_of_large` (base `b > e^{1/e}` with
+  `log b ≥ 4`). The estimate is `B > b²L⁴`, `|A| < 4bL⁴`,
+  `|C| < (9/2)b²L³`, and `bL > 72`, hence
+  `B² > b⁴L⁸ > 72b³L⁷ > 4|A||C|`. No `sorry`.
 - 2026-12-16: proved the coefficient signs `quadA_neg`, `quadB_pos`,
   `quadC_neg` and their grouped form `quad_signs_of_base`, under
   `b > exp(1/exp 1)` (i.e. `L > 1/e`). Added `log_gt_inv_exp_of_base`,
@@ -63,6 +70,10 @@
   reproducible values.
 - The claimed proof in `2.md` that `Δ > 0` for all `b > e^{1/e}` is still only
   a sketch with interval and size estimates; the sign lemmas for `A`, `B`, `C`
-  are now formalized, but the large-`L` part of the Δ sketch is not.
+  and the large-`L` size estimate (`L ≥ 4`) are now formalized, but the compact
+  range `1/e < L < 4` is not. A uniform crude estimate was checked numerically
+  and fails around `L ≈ 2.05` (the bound is only about `0.88` of what is
+  needed), so the compact range needs either the `Q(2)` witness or sharper
+  term-by-term bounds.
 - The source `hasDerivAt_piecewise_of_glue` carried unused `d1` and `hval`
   arguments; the formal version drops them.

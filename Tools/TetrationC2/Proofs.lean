@@ -391,6 +391,119 @@ theorem quadDisc_pos_of_witness (b L x0 : ℝ) (hA : quadA b L < 0)
   have hpos : 0 < -4 * quadA b L * quadPoly b L x0 := by nlinarith
   linarith
 
+/-! ### Positivity of the discriminant for large `L`
+
+For `L ≥ 4` and `b = exp L`, the leading term `b² L⁴` of `B` dominates the
+lower-order terms, while `|A| < 4 b L⁴` and `|C| < (9/2) b² L³`.  Since
+`b L > 49 * 4 > 72`, this gives
+`B² > b⁴ L⁸ > 72 b³ L⁷ > 4 |A| |C|`, hence `quadDisc > 0`. -/
+
+/-- `exp 2 > 7`, from the decimal lower bound `exp 1 > 2.7182818283`. -/
+lemma exp_two_gt_seven : (7 : ℝ) < Real.exp 2 := by
+  have h := mul_lt_mul_of_pos Real.exp_one_gt_d9 Real.exp_one_gt_d9
+    (by norm_num) (Real.exp_pos 1)
+  rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+  norm_num at h ⊢
+  linarith
+
+/-- `exp 4 > 49`, from `exp 2 > 7`. -/
+lemma exp_four_gt_fortyNine : (49 : ℝ) < Real.exp 4 := by
+  have h := mul_lt_mul_of_pos exp_two_gt_seven exp_two_gt_seven
+    (by norm_num) (Real.exp_pos 2)
+  rw [show (4 : ℝ) = 2 + 2 by norm_num, Real.exp_add]
+  norm_num at h ⊢
+  linarith
+
+/-- For `L ≥ 1`, `quadB b L` is larger than its leading term `b² L⁴`. -/
+lemma quadB_gt_leading (b L : ℝ) (hb : 0 < b) (hL : 1 ≤ L) :
+    b ^ 2 * L ^ 4 < quadB b L := by
+  rw [quadB_expand]
+  have h1 : 0 ≤ 20 * b * L ^ 3 - 16 * b * L ^ 2 := by
+    have hfac : 0 ≤ b * L ^ 2 * (20 * L - 16) :=
+      mul_nonneg (mul_nonneg (le_of_lt hb) (sq_nonneg L)) (by nlinarith)
+    nlinarith
+  have h2 : 0 < 64 * L ^ 2 + 20 * L + 1 := by nlinarith [sq_nonneg L, hL]
+  linarith
+
+/-- For `L ≥ 4` and `b ≥ 1`, `-quadA b L < 4 b L⁴`. -/
+lemma quadA_bound_large (b L : ℝ) (hb : 1 ≤ b) (hL : 4 ≤ L) :
+    -quadA b L < 4 * b * L ^ 4 := by
+  have hLpos : 0 < L := by linarith
+  have hL2 : (16 : ℝ) ≤ L ^ 2 := by nlinarith
+  have hLp : (5 : ℝ) ≤ L + 1 := by linarith
+  have hprod : (80 : ℝ) ≤ L ^ 2 * (L + 1) := by
+    calc (80 : ℝ) = 16 * 5 := by norm_num
+      _ ≤ L ^ 2 * (L + 1) := mul_le_mul hL2 hLp (by norm_num) (by positivity)
+  have hbprod : (80 : ℝ) ≤ b * (L ^ 2 * (L + 1)) := by
+    calc (80 : ℝ) = 1 * 80 := by norm_num
+      _ ≤ b * (L ^ 2 * (L + 1)) := mul_le_mul hb hprod (by norm_num) (by linarith)
+  have hkey : 4 < b * L ^ 2 * (L + 1) := by linarith
+  rw [quadA_expand]
+  have hpos : 0 < L * (b * L ^ 2 * (L + 1) - 4) := mul_pos hLpos (by linarith)
+  nlinarith [hpos]
+
+/-- For `L ≥ 4` and `b ≥ 1`, `-quadC b L < (9/2) b² L³`. -/
+lemma quadC_bound_large (b L : ℝ) (hb : 1 ≤ b) (hL : 4 ≤ L) :
+    -quadC b L < 9 / 2 * b ^ 2 * L ^ 3 := by
+  have hLpos : 0 < L := by linarith
+  have hq : (327 : ℝ) ≤ 39 - 120 * L + 48 * L ^ 2 := by
+    have hfac : 0 ≤ (2 * L + 3) * (L - 4) :=
+      mul_nonneg (by linarith) (by linarith)
+    nlinarith [hfac]
+  have hbq : 48 < b * (39 - 120 * L + 48 * L ^ 2) := by
+    have h := mul_le_mul hb hq (by norm_num) (by linarith)
+    norm_num at h
+    linarith
+  have hkey : 0 < L * (b * (39 - 120 * L + 48 * L ^ 2) - 48) :=
+    mul_pos hLpos (by linarith)
+  have hCeq : 2 * quadC b L =
+      b * L * (39 - 120 * L + 48 * L ^ 2) - 48 * L - 9 * b ^ 2 * L ^ 3 := by
+    rw [quadC_expand]
+  nlinarith [hCeq, hkey]
+
+/-- For `L ≥ 4` and `b = exp L`, the discriminant is strictly positive. -/
+theorem quadDisc_pos_of_large (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
+    (hLlarge : 4 ≤ L) :
+    0 < quadDisc b L := by
+  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL
+  have hb1 : 1 ≤ b := by
+    rw [← hexpL, ← Real.exp_zero]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have hLbig : 1 / Real.exp 1 < L := by
+    have hexp1 : 1 < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+    have hone : 1 / Real.exp 1 < 1 := by
+      rw [div_lt_one (Real.exp_pos 1)]
+      exact hexp1
+    linarith
+  have hAneg : quadA b L < 0 := quadA_neg b L hb hL hLbig
+  have hCneg : quadC b L < 0 := quadC_neg b L hb hL hLbig
+  have hApos : 0 < -quadA b L := by linarith
+  have hCpos : 0 < -quadC b L := by linarith
+  have hB : b ^ 2 * L ^ 4 < quadB b L := quadB_gt_leading b L hb (by linarith)
+  have hBpos : 0 < quadB b L := lt_trans (by positivity) hB
+  have hx : 0 < b ^ 2 * L ^ 4 := by positivity
+  have hB2 : b ^ 4 * L ^ 8 < (quadB b L) ^ 2 := by
+    have h := mul_lt_mul_of_pos hB hB hx hBpos
+    nlinarith [h]
+  have hA := quadA_bound_large b L hb1 hLlarge
+  have hC := quadC_bound_large b L hb1 hLlarge
+  have hACmul : (-quadA b L) * (-quadC b L) <
+      (4 * b * L ^ 4) * (9 / 2 * b ^ 2 * L ^ 3) :=
+    mul_lt_mul_of_pos hA hC hApos (by positivity)
+  have hAC : 4 * (-quadA b L) * (-quadC b L) < 72 * b ^ 3 * L ^ 7 := by
+    nlinarith [hACmul]
+  have hb49 : (49 : ℝ) < b := by
+    rw [← hexpL]
+    calc (49 : ℝ) < Real.exp 4 := exp_four_gt_fortyNine
+      _ ≤ Real.exp L := Real.exp_le_exp.mpr hLlarge
+  have hbL : 72 < b * L := by nlinarith [hb49, hLlarge]
+  have h72 : 72 * b ^ 3 * L ^ 7 < b ^ 4 * L ^ 8 := by
+    have hb3L7 : 0 < b ^ 3 * L ^ 7 := by positivity
+    have h := mul_lt_mul_of_pos_right hbL hb3L7
+    nlinarith [h]
+  unfold quadDisc
+  nlinarith [hB2, hAC, h72]
+
 /-- The explicit slope `physSlope` is the physical branch for every base
 `b > exp(1 / exp 1)` once the discriminant is known to be positive. -/
 theorem physSlope_is_physical_of_base (b : ℝ) (hbbig : Real.exp (1 / Real.exp 1) < b)
@@ -398,6 +511,15 @@ theorem physSlope_is_physical_of_base (b : ℝ) (hbbig : Real.exp (1 / Real.exp 
     IsPhysicalBranch b (Real.log b) (physSlope b (Real.log b)) := by
   obtain ⟨hA, hB, hC⟩ := quad_signs_of_base b hbbig
   exact physSlope_is_physical b (Real.log b) hA hB hC hdisc
+
+/-- For every base `b > exp(1 / exp 1)` with `log b ≥ 4`, the explicit slope is
+the physical branch; this instantiates the large-`L` discriminant bound. -/
+theorem physSlope_is_physical_of_large (b : ℝ)
+    (hbbig : Real.exp (1 / Real.exp 1) < b) (hLlarge : 4 ≤ Real.log b) :
+    IsPhysicalBranch b (Real.log b) (physSlope b (Real.log b)) := by
+  have hb : 0 < b := lt_trans (Real.exp_pos _) hbbig
+  exact physSlope_is_physical_of_base b hbbig
+    (quadDisc_pos_of_large b (Real.log b) hb rfl hLlarge)
 
 /-- Formal first derivative of `tet6` on ℝ. -/
 theorem tet6_hasDerivAt (b L a1 y : ℝ) :
@@ -698,7 +820,14 @@ end GlobalRegularity
 #print axioms quadC_neg
 #print axioms quad_signs_of_base
 #print axioms quadDisc_pos_of_witness
+#print axioms exp_two_gt_seven
+#print axioms exp_four_gt_fortyNine
+#print axioms quadB_gt_leading
+#print axioms quadA_bound_large
+#print axioms quadC_bound_large
+#print axioms quadDisc_pos_of_large
 #print axioms physSlope_is_physical_of_base
+#print axioms physSlope_is_physical_of_large
 #print axioms GlobalRegularity.hasDerivAt_piecewise_of_glue
 #print axioms GlobalRegularity.lower_seam_C2
 #print axioms GlobalRegularity.lowerLogExtDeriv_hasDerivAt

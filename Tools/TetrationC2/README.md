@@ -46,8 +46,11 @@ collects it as `quadPoly b L a1 = 0` with coefficients `quadA`, `quadB`,
 `b > exp(1 / exp 1)` it now proves the coefficient signs `quadA < 0`,
 `quadB > 0`, `quadC < 0`. The discriminant identity
 `Δ = (2 A x₀ + B)² - 4 A Q(x₀)` reduces `Δ > 0` to finding a point where
-`Q(x₀) > 0` when `A < 0`; that strict witness lemma is proved, but a concrete
-witness valid for all bases is still open. Under `A < 0`, `B > 0`, `C < 0`, and
+`Q(x₀) > 0` when `A < 0`; that strict witness lemma is proved, though a
+concrete witness valid on the whole range is still open. For `log b ≥ 4` the
+discriminant is proved positive by a size estimate: `B > b² L⁴`,
+`|A| < 4 b L⁴`, `|C| < (9/2) b² L³`, and `b L > 72` give
+`B² > b⁴ L⁸ > 72 b³ L⁷ > 4 |A| |C|`. Under `A < 0`, `B > 0`, `C < 0`, and
 `Δ > 0`, the smaller root `physSlope` is proved to be the physical branch, and
 the physical-branch predicate is proved to determine the slope uniquely.
 
@@ -68,6 +71,9 @@ splicing branches with matching derivatives. The global piecewise function
   `disc_nonneg_of_witness`, `quadDisc_pos_of_witness`, `quadA_neg`,
   `quadB_pos`, `quadC_neg`, `quad_signs_of_base`, `physSlope_is_physical`,
   `physSlope_is_physical_of_base`, `eq_physSlope_of_isPhysicalBranch`
+- Large-`L` discriminant: `exp_two_gt_seven`, `exp_four_gt_fortyNine`,
+  `quadB_gt_leading`, `quadA_bound_large`, `quadC_bound_large`,
+  `quadDisc_pos_of_large`, `physSlope_is_physical_of_large`
 - Global scaffolding: `GlobalRegularity.hasDerivAt_piecewise_of_glue`,
   `GlobalRegularity.lower_seam_C0`, `lower_seam_C1`, `lower_seam_C2`,
   `lowerLogExt_hasDerivAt`, `lowerLogExtDeriv_hasDerivAt`, the `tetShift_*`
@@ -94,17 +100,19 @@ import Tools.TetrationC2.Proofs
   residual `≈ 0.021853`. The prose of `2.md` quotes slightly different last
   digits; its own embedded script agrees with the values above.
 - `quadA < 0`, `quadB > 0`, `quadC < 0` are proved for all `b > e^(1/e)`.
-  Positivity of the discriminant `Δ > 0` still holds numerically on a grid of
-  bases from `e^(1/e)` to `1e12`, but is not proved for all such bases.
+  Positivity of the discriminant is proved for `log b ≥ 4`; numerical checks
+  show `Δ > 0` on a grid of bases from `e^(1/e)` to `1e12`, but the remaining
+  compact range `1/e < log b < 4` is not proved yet.
 - The comparison with Kneser tetration in `1.md` is evidence only; it is not
   formalized here.
 
 ## Open bits
-- Prove `quadDisc > 0` for all `b > e^(1/e)` by exhibiting a witness with
-  `quadPoly > 0`; `quadDisc_pos_of_witness` reduces this to that one step.
-  `x₀ = 2` works on `1 / e < L < 1` by elementary bounds on `exp`, but the
-  large-`L` witness needs sharper size estimates than the ones formalized so
-  far. The sketch in `2.md` uses interval estimates not yet formalized.
+- Prove `quadDisc > 0` for all `b > e^(1/e)`. The range `log b ≥ 4` is done.
+  For `1/e < log b < 4` it suffices to exhibit a witness with `quadPoly > 0`;
+  `quadDisc_pos_of_witness` reduces `Δ > 0` to that one step. `x₀ = 2` works
+  numerically on `1 / e < L < 4` (minimum about `16.5` at `L = 1/e`), but the
+  compact-interval bounds are not formalized. The sketch in `2.md` uses
+  interval estimates not yet formalized.
 - Prove positivity of `tet6` on `(-1, 1]`, so that the logarithmic branch is
   C² on `(-2, -1]`.
 - Instantiate the gluing lemma at `y = -1` and at every integer boundary to
