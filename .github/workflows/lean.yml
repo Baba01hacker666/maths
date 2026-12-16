@@ -38,7 +38,9 @@ jobs:
       # Keep the UMTF proofs individually visible in the Actions log, so a
       # failure identifies the exact source file rather than only the library.
       - name: Check UMTF definitions
+        if: always()
         run: lake env lean Tools/UMTF/Defs.lean
 
       - name: Check UMTF proofs
+        if: always()
         run: lake env lean Tools/UMTF/Proofs.lean
