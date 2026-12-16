@@ -947,10 +947,10 @@ lemma slopeQuadQ_mono {L L0 : ℝ} (hL0 : (9 / 4 : ℝ) ≤ L0) (h0' : L0 ≤ L)
     have hpr : 0 ≤ (L - 9 / 4) * (L0 - 9 / 4) := mul_nonneg hu hv
     have hsum : 0 ≤ (L - 9 / 4) + (L0 - 9 / 4) := by linarith
     linarith
-  have hid3 : slopeQuadQ L - slopeQuadQ L0
-      = (L - L0) * (96 * (L ^ 2 + L * L0 + L0 ^ 2) - 204 * (L + L0) - 129) := hid
-  rw [hid3]
-  exact mul_nonneg (by linarith) hfac
+  have hdiff : 0 ≤ slopeQuadQ L - slopeQuadQ L0 := by
+    rw [hid]
+    exact mul_nonneg (by linarith) hfac
+  linarith
 
 /-- `slopeQuadR` is increasing for arguments at least `9/4`. -/
 lemma slopeQuadR_mono {L L0 : ℝ} (hL0 : (9 / 4 : ℝ) ≤ L0) (h0' : L0 ≤ L) :
@@ -961,8 +961,13 @@ lemma slopeQuadR_mono {L L0 : ℝ} (hL0 : (9 / 4 : ℝ) ≤ L0) (h0' : L0 ≤ L)
   have hLpos : 0 ≤ L := by linarith
   have hL0pos : 0 ≤ L0 := by linarith
   have hsum : 0 ≤ L + L0 := by linarith
-  rw [hid]
-  exact mul_nonneg (by linarith) (by positivity)
+  have hdiff : 0 ≤ slopeQuadR L - slopeQuadR L0 := by
+    rw [hid]
+    have hfac : 0 ≤ 1056 * (L + L0) + 360 := by
+      have : 0 ≤ L + L0 := hsum
+      positivity
+    exact mul_nonneg (by linarith) hfac
+  linarith
 
 /-- The witness `x₀ = 9 / (2 L)` gives a positive value of the slope quadratic
 whenever `9/4 ≤ L ≤ 4` and `b = exp L`: the `b²` term of the quadratic
@@ -997,14 +1002,15 @@ theorem quadPoly_pos_witness9 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
       have hR0 : slopeQuadR (9 / 4) = 5850 := by
         unfold slopeQuadR
         norm_num
-      have hBL : 13 * (253 / 100) ≤ b * L := by
+      have hBL : b * L ≤ 13 * (253 / 100) := by
         have h1' := mul_le_mul_of_nonneg_right (by linarith : b ≤ 13) (by linarith : (0 : ℝ) ≤ L)
         have h2' := mul_le_mul_of_nonneg_right (by linarith : L ≤ 253 / 100)
           (by norm_num : (0 : ℝ) ≤ 13)
         linarith
       have hq : -(297 / 2) ≤ slopeQuadQ L := by linarith [hQmono, hQ0]
+      have hBLnonneg : 0 ≤ b * L := mul_nonneg hb.le hLpos.le
       have hstep1 : b * L * (-(297 / 2)) ≤ b * L * slopeQuadQ L :=
-        mul_le_mul_of_nonneg_left hq (by positivity)
+        mul_le_mul_of_nonneg_left hq hBLnonneg
       have hstep2 : 13 * (253 / 100) * (-(297 / 2)) ≤ b * L * (-(297 / 2)) :=
         mul_le_mul_of_nonpos_right hBL (by norm_num)
       have hstep3 : 13 * (253 / 100) * (-(297 / 2)) ≤ b * L * slopeQuadQ L :=
@@ -1021,8 +1027,8 @@ theorem quadPoly_pos_witness9 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
           unfold slopeQuadQ
           norm_num
         linarith
-      have hBL : 0 ≤ b * L := by positivity
-      have hQprod : 0 ≤ b * L * slopeQuadQ L := by positivity
+      have hBLnonneg : 0 ≤ b * L := mul_nonneg hb.le hLpos.le
+      have hQprod : 0 ≤ b * L * slopeQuadQ L := mul_nonneg hBLnonneg hQpos.le
       have hRpos : 0 < slopeQuadR L := by
         have hx : 0 < slopeQuadR (253 / 100) := by
           unfold slopeQuadR
