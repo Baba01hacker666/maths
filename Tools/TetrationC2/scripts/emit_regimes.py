@@ -41,7 +41,7 @@ def emit():
         print(f"    exact {EXP_LEMMA[L1]}")
         print(f"  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])")
         print(f"  have hmono : quadPolyTwo {lean_rat(B)} L ≤ quadPolyTwo b L :=")
-        print(f"    quadPolyTwo_mono hbB (le_trans h0 (by norm_num)) hP (by nlinarith [h1])")
+        print(f"    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])")
         print(f"  have hq : 0 < quadPolyTwo {lean_rat(B)} L := by")
         if neg:
             print(f"    refine quadPolyTwo_pos_of_expansion (L0 := {lean_rat(L0)}) (h := {lean_rat(h)})")

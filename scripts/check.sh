@@ -3,7 +3,20 @@ set -e
 cd "$(dirname "$0")/.."
 
 echo "=== lake build ==="
-lake build
+set +e
+lake build 2>&1 | tee /tmp/lake_build.log
+build_status=${PIPESTATUS[0]}
+set -e
+if [ "$build_status" -ne 0 ]; then
+  echo "lake build failed with status $build_status"
+  # Surface the Lean errors as GitHub annotations: the raw job log lives on a
+  # host that some environments cannot reach, but annotations are served by
+  # the regular API.
+  grep -n "error:" /tmp/lake_build.log | head -60 | while IFS= read -r line; do
+    echo "::error title=Lean build::${line}"
+  done
+  exit "$build_status"
+fi
 
 echo
 echo "=== sorry check ==="
