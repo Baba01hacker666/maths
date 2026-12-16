@@ -763,7 +763,7 @@ lemma quadPolyTwo_pos_of_expansion {b L : ℝ} {L0 h : ℝ} (a0 a1 a2 a3 a4 : �
     have hx : (L - L0) * (L - L0) ^ 3 ≤ h * (L - L0) ^ 3 :=
       mul_le_mul_of_nonneg_right hth hp3
     have heq : (L - L0) * (L - L0) ^ 3 = (L - L0) ^ 4 := by ring
-    rw [heq]
+    rw [← heq]
     exact hx
   have hfold : a4 * (L - L0) ^ 4 ≥ a4 * (h * (L - L0) ^ 3) := by
     have hx := mul_le_mul_of_nonpos_right hp4 h4
@@ -1047,7 +1047,7 @@ theorem quadPoly_pos_witness9 (b L : ℝ) (hb : 0 < b) (hL : L = Real.log b)
           norm_num
         linarith
       linarith
-  exact (mul_pos_iff.mp hmain).2
+  exact (mul_pos_iff_of_pos_left (by positivity : 0 < 4 * L)).mp hmain
 
 /-- `quadPolyTwo b L > 0` for `1/3 ≤ L ≤ 9/4` and `b = exp L`, obtained by
 splitting the interval into seven rational regimes. -/
@@ -1092,7 +1092,7 @@ theorem quadDisc_pos_of_base (b : ℝ) (hbbig : Real.exp (1 / Real.exp 1) < b) :
     have hid : 2 * quadPoly b (Real.log b) 2 = quadPolyTwo b (Real.log b) := by
       unfold quadPoly quadA quadB quadC quadPolyTwo slopeQuadP
       ring
-    rw [hid] at hq
+    rw [← hid] at hq
     have hq' : 0 < quadPoly b (Real.log b) 2 := by linarith
     exact quadDisc_pos_of_witness b (Real.log b) 2 hAneg hq'
   rcases le_total (Real.log b) 4 with hB | hB
