@@ -38,10 +38,10 @@ def emit():
         print(f"  have hexpL : Real.exp L = b := exp_eq_of_log b L hb hL")
         print(f"  have hbB : b ≤ {lean_rat(B)} := by")
         print(f"    rw [← hexpL]")
-        print(f"    exact {EXP_LEMMA[L1]}")
+        print(f"    exact le_trans (Real.exp_le_exp.mpr (by linarith [h1])) {EXP_LEMMA[L1]}")
         print(f"  have hP : 0 ≤ slopeQuadP L := slopeQuadP_nonneg (by linarith [h0]) (by linarith [h1])")
         print(f"  have hmono : quadPolyTwo {lean_rat(B)} L ≤ quadPolyTwo b L :=")
-        print(f"    quadPolyTwo_mono hbB (by linarith [h0]) hP (by nlinarith [h1])")
+        print(f"    quadPolyTwo_mono hb.le hbB (by linarith [h0]) hP (by nlinarith [h1])")
         print(f"  have hq : 0 < quadPolyTwo {lean_rat(B)} L := by")
         if neg:
             print(f"    refine quadPolyTwo_pos_of_expansion (L0 := {lean_rat(L0)}) (h := {lean_rat(h)})")
