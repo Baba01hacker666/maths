@@ -298,10 +298,13 @@ theorem chiralStepTurn_swap_gaps (m k gamma length₁ length₂ : ℝ)
         length₂ * turn₁.sine - length₁ * turn₂.sine ∧
       state₁₂.area - state₂₁.area =
         gamma / 2 * length₁ * length₂ * (turn₁.sine - turn₂.sine) := by
-  simp [chiralStepTurnState, chiralHeisenbergMul, chiralIdentity,
-    chiralCompose, chiralAdd, chiralOmega] <;> ring
+  dsimp [chiralStepTurnState, chiralHeisenbergMul, chiralCompose,
+    chiralAdd, chiralOmega]
+  constructor
+  · ring
+  · constructor <;> ring
 
-/-- The identity state is a left identity for the chiral-Heisenberg product. -/.
+/-- The identity state is a left identity for the chiral-Heisenberg product. -/
 theorem chiralHeisenbergMul_identity_left (m k gamma : ℝ)
     (state : ChiralHeisenbergState) :
     chiralHeisenbergMul m k gamma chiralHeisenbergIdentity state = state := by
