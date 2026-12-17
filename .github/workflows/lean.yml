@@ -41,7 +41,18 @@ jobs:
           lake --version
 
       - name: Build and check (sorry / forbidden axioms)
-        run: bash scripts/check.sh
+        shell: bash
+        run: |
+          set +e
+          bash scripts/check.sh 2>&1 | tee /tmp/lean-check.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            grep -E 'error:|failed|FAILED' /tmp/lean-check.log | while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              echo "::error title=Lean check::$line"
+            done
+          fi
+          exit "$status"
 
       - name: Check scratch proofs (never fails the build)
         if: always()
