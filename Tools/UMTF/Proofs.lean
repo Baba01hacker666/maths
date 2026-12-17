@@ -423,12 +423,16 @@ theorem tilted_integer_solution_iff_pell_orbit (x y : ℤ) :
   constructor
   · exact tilted_integer_solutions_classification x y
   · rintro ⟨n, h | h⟩
-    · have hx := congrArg Prod.fst h
-      have hy := congrArg Prod.snd h
+    · have hx : x = (pellChiralOrbit n).1 := by
+        simpa using congrArg Prod.fst h
+      have hy : y = (pellChiralOrbit n).2 := by
+        simpa using congrArg Prod.snd h
       rw [hx, hy]
       exact pellChiralOrbit_solves n
-    · have hx := congrArg Prod.fst h
-      have hy := congrArg Prod.snd h
+    · have hx : x = -(pellChiralOrbit n).1 := by
+        simpa using congrArg Prod.fst h
+      have hy : y = -(pellChiralOrbit n).2 := by
+        simpa using congrArg Prod.snd h
       rw [hx, hy]
       exact pellChiralOrbit_neg_solves n
 
@@ -534,28 +538,27 @@ theorem ellipticOutboundState_exact :
 /-- The straight return chord closes position but leaves central area `18`. -/
 theorem ellipticShortcutState_exact :
     ellipticShortcutState = ⟨chiralIdentity, chiralZero, 18⟩ := by
-  rw [ellipticOutboundState_exact]
-  ext <;> norm_num [ellipticShortcutState, translationState,
-    chiralHeisenbergMul, chiralHeisenbergIdentity, chiralIdentity,
-    chiralZero, chiralAdd, chiralOmega, chiralCompose]
+  ext <;> norm_num [ellipticShortcutState, ellipticOutboundState,
+    translationState, chiralHeisenbergMul, chiralHeisenbergIdentity,
+    chiralIdentity, chiralZero, chiralAdd, chiralOmega, chiralCompose,
+    ellipticOutboundVector1, ellipticOutboundVector2]
 
 /-- The two arc steps close position and area, but leave the turn `M(2 alpha)`. -/
 theorem ellipticArcReturnState_exact :
     ellipticArcReturnState = ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩ := by
-  unfold ellipticArcReturnState ellipticArcStepState
-  rw [ellipticOutboundState_exact]
-  ext <;> norm_num [chiralHeisenbergMul, chiralIdentity, chiralZero,
-    chiralAdd, chiralOmega, chiralCompose, ellipticArcTurnAfterTwo,
-    ellipticArcTurn, ellipticArcVector1]
+  ext <;> norm_num [ellipticArcReturnState, ellipticArcStepState,
+    ellipticOutboundState, translationState, chiralHeisenbergMul,
+    chiralIdentity, chiralZero, chiralAdd, chiralOmega, chiralCompose,
+    ellipticOutboundVector1, ellipticOutboundVector2,
+    ellipticArcTurnAfterTwo, ellipticArcTurn, ellipticArcVector1]
 
 /-- Appending the inverse of the residual turn closes the full group element. -/
 theorem ellipticArcClosedState_exact :
     ellipticArcClosedState = chiralHeisenbergIdentity := by
-  rw [ellipticArcReturnState_exact]
-  change chiralHeisenbergMul (-1) 1 2
-      ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩
+  change chiralHeisenbergMul (-1) 1 2 ellipticArcReturnState
       (chiralHeisenbergInverse (-1) 1
         ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩) = chiralHeisenbergIdentity
+  rw [ellipticArcReturnState_exact]
   exact chiralHeisenbergMul_inverse_right (-1) 1 2
     ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩ ellipticArcTurnAfterTwo_isUnit
 
@@ -572,13 +575,13 @@ theorem ellipticShortcutVector_form :
 /-- Exact Randers cost of the straight return chord for drift `(3/10, 0)`. -/
 theorem ellipticShortcut_randers_cost :
     chiralRandersCost (-1) 1 (3 / 10) 0 ⟨-6, -3⟩ = Real.sqrt 27 - 9 / 5 := by
-  norm_num [chiralRandersCost, chiralForm]
+  norm_num [chiralRandersCost, chiralForm] <;> ring
 
 /-- Exact Randers cost of the first arc leg for drift `(3/10, 0)`. -/
 theorem ellipticArcVector1_randers_cost :
     chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector1 =
       Real.sqrt (63 / 4) - 9 / 10 := by
-  norm_num [chiralRandersCost, chiralForm, ellipticArcVector1]
+  norm_num [chiralRandersCost, chiralForm, ellipticArcVector1] <;> ring
 
 /-- Exact radical simplification of the arc step length. -/
 theorem sqrt_sixty_three_four : Real.sqrt (63 / 4) = 3 * Real.sqrt 7 / 2 := by
@@ -591,7 +594,7 @@ theorem ellipticArc_total_randers_cost :
       chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector2 =
         3 * Real.sqrt 7 - 9 / 5 := by
   norm_num [chiralRandersCost, chiralForm, ellipticArcVector1,
-    ellipticArcVector2, sqrt_sixty_three_four]
+    ellipticArcVector2, sqrt_sixty_three_four] <;> ring
 
 /-- The tropical gauge of the straight shortcut endpoint is the area term. -/
 theorem ellipticShortcut_tropical_gauge (mu : ℝ) (hmu : 0 ≤ mu) :
@@ -601,7 +604,6 @@ theorem ellipticShortcut_tropical_gauge (mu : ℝ) (hmu : 0 ≤ mu) :
   change max (chiralRandersCost (-1) 1 (3 / 10) 0 chiralZero)
     (Real.sqrt (mu * |(18 : ℝ)|)) = Real.sqrt (18 * mu)
   simp [chiralRandersCost, chiralForm, chiralZero]
-  rw [abs_of_pos (by norm_num : (0 : ℝ) < 18)]
   rw [show mu * 18 = 18 * mu by ring]
   exact max_eq_right (Real.sqrt_nonneg _)
 
