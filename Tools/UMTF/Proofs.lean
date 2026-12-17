@@ -303,9 +303,11 @@ theorem chiralTranslation_triangle_holonomy (m k gamma : ℝ)
       chiralIdentity, chiralCompose]
   · simpa [chiralHeisenbergMul, chiralTranslationState,
       chiralIdentity, chiralCompose] using hClosure
-  · simp [chiralHeisenbergMul, chiralTranslationState,
-      chiralIdentity, chiralCompose]
-    rw [hOmega]
+  · change gamma / 2 * chiralOmega first second + 0 +
+      gamma / 2 * chiralOmega (chiralAdd first second)
+        (chiralCompose m k chiralIdentity third) =
+      gamma / 2 * chiralOmega first second
+    rw [chiralCompose_identity_left, hOmega]
     ring
 
 /-- The commutator of two pure translations has zero displacement and central
