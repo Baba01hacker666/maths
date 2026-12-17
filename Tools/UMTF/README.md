@@ -1,21 +1,23 @@
 # UMTF
 
-**What it is:** An initial Lean formalization of the discrete chiral-pair algebra in `1.md`.
-**State:** in progress
+**What it is:** A Lean formalization of the discrete chiral-pair algebra and selected chiral-Heisenberg examples proposed in `1.md`.
+**State:** in progress; the formalized claims build in GitHub CI.
 
 ## What the main theorem says
-Composing two chiral coordinate pairs multiplies their chiral quadratic-form values; in particular, composing two determinant-one pairs preserves determinant one.
 
-## The math
-For parameters `m` and `k`, represent a chiral pair by coordinates `(c, s)` and use
+The main theorem `chiralForm_compose` states that for every `m`, `k`, and
+chiral pairs `left` and `right`, the quadratic form of their composition is
+the product of their quadratic forms. In particular, composition preserves
+value `1` when both inputs are determinant-one pairs. The same coordinate law
+is also proved associative and has `(1, 0)` as identity.
+
+For parameters `m` and `k`, a chiral pair `(c, s)` has quadratic form
 
 ```text
 Q(c, s) = c² + m*c*s + k*s².
 ```
 
-The associated 2-by-2 template in the proposal is
-`[[c, -k*s], [s, c + m*s]]`; its determinant is exactly `Q(c, s)`. The UMTF
-composition law is encoded as
+The UMTF composition is
 
 ```text
 (c₁, s₁) · (c₂, s₂)
@@ -23,37 +25,92 @@ composition law is encoded as
      s₁*c₂ + c₁*s₂ + m*s₁*s₂).
 ```
 
-Lean proves that this composition is associative, has `(1, 0)` as identity,
-and multiplies `Q`. The inverse formula is proved for pairs with `Q = 1`.
-For a normalizer `d` satisfying `d² = 1 + m + k` and `d ≠ 0`, the
-normalized generator pair `(1/d, 1/d)` has `Q = 1`, and all of its
-natural-number iterates retain that identity.
+Lean proves that this law is associative, has `(1, 0)` as identity, and
+multiplies `Q`. The inverse formula and determinant-one preservation apply to
+pairs with `Q = 1`. For a normalizer `d` with `d² = 1 + m + k` and `d ≠ 0`,
+the normalized generator `(1/d, 1/d)` is a unit, and all its natural iterates
+remain units.
 
-## Lean
-- `Defs.lean`: the coordinate pair, quadratic form, composition, inverse,
-  normalized generator, and natural iterates
-- `Proofs.lean`: determinant identity, addition laws, composition laws,
-  inverse laws, and unit preservation
-- Main results: `chiralForm_compose`, `generatorPair_isUnit`,
-  `generatorIterates_areUnits`
+The chiral-Heisenberg coordinate state records a turn, a plane displacement,
+and a signed central-area coordinate. Its product has an unconditional
+identity law, conditional left and right inverse laws, and conditional
+associativity when the first state's turn has `Q = 1`.
 
-Import `Tools.UMTF.Proofs` to use the results.
+## Formalized worked examples
 
-## Conjectures / evidence
-The longer construction in `1.md` is a proposal. Its continuous spectral
-formulas, Heisenberg holonomy, discrete-arc identities, Randers bounds, tropical
-gauges, and worked numerical cases are not established by this Lean
-formalization and should be treated as unchecked until separately derived and
-proved.
+### Pell equation
+
+The substitution `u = x + y`, `v = y` turns
+`x² + 2xy - 2y² = 1` into `u² - 3v² = 1`. The formalization uses Mathlib's
+Pell-solution group with fundamental solution `(u, v) = (2, 1)`, and proves
+that every integer solution is either a transported integer power of that
+generator or its common negation. The forward chiral sequence begins
+
+```text
+(1, 0), (1, 1), (3, 4), (11, 15), (41, 56), ...
+```
+
+and inverse-generator iterates begin `(3, -1), (11, -4), (41, -15), ...`.
+The real pair `(sqrt(6)/3, sqrt(6)/6)` is also proved to have `Q = 1` for
+`(m, k) = (2, -2)`.
+
+### Elliptic return-arc example
+
+For `(m, k, gamma) = (-1, 1, 2)`, the turn `(-5/7, -8/7)` is a chiral unit
+and sends the first arc vector `(-3, -9/2)` to `(-3, 3/2)`. Combining the
+outbound translations `(6, 0)` and `(0, 3)` with the two return-arc steps
+closes the position and signed-area coordinates, while leaving a nonidentity
+residual turn. Appending the inverse residual turn closes the full
+chiral-Heisenberg state. The straight return chord closes position but leaves
+area `18`.
+
+For drift `(3/10, 0)`, the straight-chord Randers cost is
+`sqrt(27) - 9/5`; each arc leg costs `sqrt(63/4) - 9/10`, so the two-leg cost
+is `3*sqrt(7) - 9/5`. The defined `p = infinity` tropical gauge is proved to
+be `sqrt(18*mu)` at the shortcut endpoint and zero at the position-and-area
+closed arc endpoint. These are endpoint calculations for this example, not a
+general Randers or gauge inequality.
+
+## Lean files and key results
+
+- `Defs.lean`: chiral pairs, their quadratic form and product, the explicit
+  `2 × 2` chiral matrix, chiral-Heisenberg states and product, Randers cost and
+  tropical gauge definitions, and example data.
+- `Proofs.lean`: algebraic laws, conditional chiral-Heisenberg laws, and the
+  example proofs.
+- Core results: `chiralForm_compose`, `chiralMatrix_compose`,
+  `generatorPair_isUnit`, `generatorIterates_areUnits`,
+  `chiralHeisenbergMul_inverse_left`,
+  `chiralHeisenbergMul_inverse_right`, and `chiralHeisenbergMul_assoc`.
+- Pell results: `Examples.tilted_integer_solution_iff_pell_orbit`,
+  `Examples.pellForward_isUnit`, and `Examples.fractionalPellPair_isUnit`.
+- Return-arc results: `Examples.ellipticArcReturnState_exact`,
+  `Examples.ellipticArcClosedState_exact`,
+  `Examples.ellipticArc_total_randers_cost`,
+  `Examples.ellipticShortcut_tropical_gauge`, and
+  `Examples.ellipticArcReturn_tropical_gauge`.
+
+Import `Tools.UMTF.Proofs` to use the theorems.
+
+## Conjectures / unchecked proposal claims
+
+The formalization does **not** establish the proposal's general continuous
+spectral formulas or continuous matrix powers; the general commutator, triangle,
+and holonomy identities; the closed forms for arbitrary discrete arcs or the
+quarter-disk balance; the Randers wind-limit positivity/bounds; or the general
+Carnot homogeneity and triangle inequality for the tropical gauges. The
+specific examples listed above are proved, but should not be generalized beyond
+their stated hypotheses.
 
 ## Validation
-The branch's GitHub Actions `Lean check` passed on commit `cc9b460` (run
-`49995334218`). Lean and Lake are not installed locally, so this check was run
-on GitHub Actions.
 
-## Open bits
-- Connect `ChiralPair` directly to Mathlib's `2 × 2` matrices and formalize the
-  template multiplication theorem.
-- Formalize the semidirect/Heisenberg group law and its associativity.
-- Check the spectral and discrete-arc formulas from `1.md` before formalizing
-them; the present development intentionally makes no claims about those parts.
+GitHub Actions `Lean check` passed on commit `d689804` (run `50019275566`).
+Lean and Lake are not available locally in this checkout; use push-triggered
+GitHub CI for Lean validation.
+
+## Next steps
+
+- Review and formalize the general spectral formulas and matrix representation.
+- Then address the remaining holonomy, curved-arc, Randers-bound, and tropical
+  gauge claims one at a time, checking each statement against `1.md` before
+  documenting it as proved.

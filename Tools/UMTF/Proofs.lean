@@ -57,6 +57,14 @@ theorem chiralCompose_assoc (m k : ℝ) (a b c : ChiralPair) :
       chiralCompose m k a (chiralCompose m k b c) := by
   ext <;> simp [chiralCompose] <;> ring
 
+/-- Multiplication of chiral matrices agrees with the coordinate composition law. -/
+theorem chiralMatrix_compose (m k : ℝ) (left right : ChiralPair) :
+    chiralMatrix m k (chiralCompose m k left right) =
+      chiralMatrix m k left * chiralMatrix m k right := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [chiralMatrix, chiralCompose, Matrix.mul_apply, Fin.sum_univ_succ] <;> ring
+
 /-- Composing on the left with the identity pair does not change a pair. -/
 theorem chiralCompose_identity_left (m k : ℝ) (p : ChiralPair) :
     chiralCompose m k chiralIdentity p = p := by

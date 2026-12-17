@@ -36,6 +36,10 @@ def chiralCompose (m k : ℝ) (left right : ChiralPair) : ChiralPair :=
     left.sine * right.cosine + left.cosine * right.sine +
       m * left.sine * right.sine⟩
 
+/-- The real `2 × 2` chiral template whose first column is `(cosine, sine)`. -/
+def chiralMatrix (m k : ℝ) (p : ChiralPair) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![p.cosine, -k * p.sine; p.sine, p.cosine + m * p.sine]
+
 /-- The identity pair, corresponding to the identity chiral template. -/
 def chiralIdentity : ChiralPair := ⟨1, 0⟩
 
