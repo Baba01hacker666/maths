@@ -218,6 +218,82 @@ theorem chiralCompose_add_right (m k : ℝ) (turn left right : ChiralPair) :
       chiralAdd (chiralCompose m k turn left) (chiralCompose m k turn right) := by
   ext <;> simp [chiralCompose, chiralAdd] <;> ring
 
+/-- Chiral action commutes with negation of the acted-on vector. -/
+theorem chiralCompose_neg_right (m k : ℝ) (turn vector : ChiralPair) :
+    chiralCompose m k turn (chiralNeg vector) =
+      chiralNeg (chiralCompose m k turn vector) := by
+  ext <;> simp [chiralCompose, chiralNeg] <;> ring
+
+/-- The identity state is a left identity for the chiral-Heisenberg product. -/
+theorem chiralHeisenbergMul_identity_left (m k gamma : ℝ)
+    (state : ChiralHeisenbergState) :
+    chiralHeisenbergMul m k gamma chiralHeisenbergIdentity state = state := by
+  ext <;> simp [chiralHeisenbergMul, chiralHeisenbergIdentity,
+    chiralIdentity, chiralZero, chiralAdd, chiralOmega, chiralCompose]
+
+/-- The identity state is a right identity for the chiral-Heisenberg product. -/
+theorem chiralHeisenbergMul_identity_right (m k gamma : ℝ)
+    (state : ChiralHeisenbergState) :
+    chiralHeisenbergMul m k gamma state chiralHeisenbergIdentity = state := by
+  ext <;> simp [chiralHeisenbergMul, chiralHeisenbergIdentity,
+    chiralIdentity, chiralZero, chiralAdd, chiralOmega, chiralCompose]
+
+/-- The inverse candidate is a left inverse when the state's turn has
+determinant one. -/
+theorem chiralHeisenbergMul_inverse_left (m k gamma : ℝ)
+    (state : ChiralHeisenbergState)
+    (hTurn : IsChiralUnit m k state.turn) :
+    chiralHeisenbergMul m k gamma (chiralHeisenbergInverse m k state) state =
+      chiralHeisenbergIdentity := by
+  apply chiralHeisenbergState_ext
+  · exact chiralCompose_inverse_left m k state.turn hTurn
+  · ext <;> simp [chiralHeisenbergMul, chiralHeisenbergInverse,
+      chiralAdd, chiralNeg, chiralZero, chiralCompose, chiralIdentity]
+  · simp [chiralHeisenbergMul, chiralHeisenbergInverse,
+      chiralOmega, chiralNeg, chiralCompose, chiralIdentity]
+    ring
+
+/-- The inverse candidate is a right inverse when the state's turn has
+determinant one. -/
+theorem chiralHeisenbergMul_inverse_right (m k gamma : ℝ)
+    (state : ChiralHeisenbergState)
+    (hTurn : IsChiralUnit m k state.turn) :
+    chiralHeisenbergMul m k gamma state (chiralHeisenbergInverse m k state) =
+      chiralHeisenbergIdentity := by
+  have hTurnInv := chiralCompose_inverse_right m k state.turn hTurn
+  have hAct :
+      chiralCompose m k state.turn
+          (chiralCompose m k (chiralInverse m state.turn) state.position) =
+        state.position := by
+    calc
+      chiralCompose m k state.turn
+          (chiralCompose m k (chiralInverse m state.turn) state.position) =
+          chiralCompose m k
+            (chiralCompose m k state.turn (chiralInverse m state.turn)) state.position :=
+        (chiralCompose_assoc m k state.turn (chiralInverse m state.turn)
+          state.position).symm
+      _ = chiralCompose m k chiralIdentity state.position := by rw [hTurnInv]
+      _ = state.position := chiralCompose_identity_left m k state.position
+  have hPosition :
+      chiralAdd state.position
+          (chiralNeg (chiralCompose m k state.turn
+            (chiralCompose m k (chiralInverse m state.turn) state.position))) =
+        chiralZero := by
+    rw [hAct]
+    ext <;> simp [chiralAdd, chiralNeg, chiralZero]
+  have hArea :
+      chiralOmega state.position
+        (chiralCompose m k state.turn
+          (chiralNeg (chiralCompose m k (chiralInverse m state.turn) state.position))) = 0 := by
+    rw [chiralCompose_neg_right, hAct]
+    simp [chiralOmega, chiralNeg]
+  apply chiralHeisenbergState_ext
+  · exact hTurnInv
+  · exact hPosition
+  · simp only [chiralHeisenbergMul, chiralHeisenbergInverse]
+    rw [hArea]
+    ring
+
 /-- The semidirect Heisenberg product is associative when the first turn has
 determinant one. -/
 theorem chiralHeisenbergMul_assoc (m k gamma : ℝ)
