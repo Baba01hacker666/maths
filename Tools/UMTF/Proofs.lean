@@ -11,6 +11,18 @@ Heisenberg-gauge claims from `1.md`.
 
 namespace Tools.UMTF
 
+/-- Two chiral pairs are equal when their cosine and sine coordinates agree. -/
+@[ext]
+theorem chiralPair_ext {p q : ChiralPair}
+    (hcosine : p.cosine = q.cosine) (hsine : p.sine = q.sine) : p = q := by
+  rcases p with ⟨pCos, pSin⟩
+  rcases q with ⟨qCos, qSin⟩
+  change pCos = qCos at hcosine
+  change pSin = qSin at hsine
+  subst qCos
+  subst qSin
+  rfl
+
 /-- The determinant of the chiral template is exactly its chiral quadratic
 form. -/
 theorem chiralDeterminant_eq_form (m k : ℝ) (p : ChiralPair) :
