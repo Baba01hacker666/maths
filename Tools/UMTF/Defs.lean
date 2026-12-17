@@ -1,4 +1,5 @@
 import Mathlib
+import Mathlib.NumberTheory.Pell
 
 /-!
 # UMTF algebraic definitions
@@ -19,6 +20,10 @@ structure ChiralPair where
 /-- The chiral quadratic form `c² + m*c*s + k*s²` on a coordinate pair. -/
 def chiralForm (m k : ℝ) (p : ChiralPair) : ℝ :=
   p.cosine ^ 2 + m * p.cosine * p.sine + k * p.sine ^ 2
+
+/-- The centered cosine `c + (m/2)*s` used in the UMTF unit identity. -/
+noncomputable def chiralCenteredCosine (m : ℝ) (p : ChiralPair) : ℝ :=
+  p.cosine + m / 2 * p.sine
 
 /-- The determinant of the chiral template
 `[[c, -k*s], [s, c + m*s]]`, written as a scalar expression. -/
@@ -90,10 +95,111 @@ def chiralHeisenbergInverse (m k : ℝ) (state : ChiralHeisenbergState) :
     chiralNeg (chiralCompose m k (chiralInverse m state.turn) state.position),
     -state.area⟩
 
+/-- The Randers directional cost `sqrt(Q(v)) + beta·v`. This is used on the
+elliptic parameter slice where the square root is defined. -/
+noncomputable def chiralRandersCost (m k betaX betaY : ℝ) (v : ChiralPair) : ℝ :=
+  Real.sqrt (chiralForm m k v) + betaX * v.cosine + betaY * v.sine
+
+/-- The `p = infinity` tropical-Korányi gauge of a state, combining its
+Randers displacement cost with its weighted central-area cost. -/
+noncomputable def chiralTropicalGauge (m k betaX betaY mu : ℝ)
+    (state : ChiralHeisenbergState) : ℝ :=
+  max (chiralRandersCost m k betaX betaY state.position)
+    (Real.sqrt (mu * |state.area|))
+
 /-- The `n`-fold chiral product of a single step, for a natural-number step
 count. -/
 def nStep (m k : ℝ) (step : ChiralPair) : ℕ → ChiralPair
   | 0 => chiralIdentity
   | n + 1 => chiralCompose m k (nStep m k step n) step
+
+namespace Examples
+
+/-- The fundamental positive solution `(u, v) = (2, 1)` of `u² - 3v² = 1`. -/
+def pellFundamental : Pell.Solution₁ 3 :=
+  Pell.Solution₁.mk 2 1 (by norm_num)
+
+/-- Convert Pell coordinates `(u, v)` back to the tilted coordinates
+`(x, y) = (u - v, v)`. -/
+def pellToChiral (p : Pell.Solution₁ 3) : ℤ × ℤ :=
+  (p.x - p.y, p.y)
+
+/-- The complete Pell orbit transported to tilted coordinates. -/
+def pellChiralOrbit (n : ℤ) : ℤ × ℤ :=
+  pellToChiral (pellFundamental ^ n)
+
+/-- The integer-coordinate generator pair for `m = 2`, `k = -2`. -/
+def pellForwardStep : ChiralPair := ⟨1, 1⟩
+
+/-- Natural forward iterates of the Pell generator under the UMTF law. -/
+def pellForward (n : ℕ) : ChiralPair :=
+  nStep 2 (-2) pellForwardStep n
+
+/-- The inverse generator pair for the negative Pell iterates. -/
+def pellBackwardStep : ChiralPair := ⟨3, -1⟩
+
+/-- Natural iterates of the inverse generator. -/
+def pellBackward (n : ℕ) : ChiralPair :=
+  nStep 2 (-2) pellBackwardStep n
+
+/-- An exact fractional real solution of `x² + 2xy - 2y² = 1`. -/
+noncomputable def fractionalPellPair : ChiralPair :=
+  ⟨Real.sqrt 6 / 3, Real.sqrt 6 / 6⟩
+
+/-- The elliptic turn `(cosine, sine)` used in the discrete return-arc example. -/
+def ellipticArcTurn : ChiralPair := ⟨-5 / 7, -8 / 7⟩
+
+/-- First vector of the two-step return arc. -/
+def ellipticArcVector1 : ChiralPair := ⟨-3, -9 / 2⟩
+
+/-- Second vector of the two-step return arc. -/
+def ellipticArcVector2 : ChiralPair := ⟨-3, 3 / 2⟩
+
+/-- First outbound vector in the zero-holonomy example. -/
+def ellipticOutboundVector1 : ChiralPair := ⟨6, 0⟩
+
+/-- Second outbound vector in the zero-holonomy example. -/
+def ellipticOutboundVector2 : ChiralPair := ⟨0, 3⟩
+
+/-- A pure translation state, with no turn or initial area. -/
+def translationState (v : ChiralPair) : ChiralHeisenbergState :=
+  ⟨chiralIdentity, v, 0⟩
+
+/-- The outbound state after the two translations. -/
+noncomputable def ellipticOutboundState : ChiralHeisenbergState :=
+  chiralHeisenbergMul (-1) 1 2
+    (translationState ellipticOutboundVector1)
+    (translationState ellipticOutboundVector2)
+
+/-- The result of closing the outbound displacement with a straight chord. -/
+noncomputable def ellipticShortcutState : ChiralHeisenbergState :=
+  chiralHeisenbergMul (-1) 1 2 ellipticOutboundState
+    (translationState ⟨-6, -3⟩)
+
+/-- A single chiral step of the curved return arc. -/
+def ellipticArcStepState : ChiralHeisenbergState :=
+  ⟨ellipticArcTurn, ellipticArcVector1, 0⟩
+
+/-- The result after the two curved return steps. Its position and area vanish;
+the turn coordinate still records the net angle `2*alpha`. -/
+noncomputable def ellipticArcReturnState : ChiralHeisenbergState :=
+  chiralHeisenbergMul (-1) 1 2
+    (chiralHeisenbergMul (-1) 1 2 ellipticOutboundState ellipticArcStepState)
+    ellipticArcStepState
+
+/-- Net turn after the two equal arc steps. -/
+def ellipticArcTurnAfterTwo : ChiralPair :=
+  chiralCompose (-1) 1 ellipticArcTurn ellipticArcTurn
+
+/-- A final pure turn cancelling the residual `2*alpha` turn. -/
+def ellipticArcTurnCorrection : ChiralHeisenbergState :=
+  chiralHeisenbergInverse (-1) 1
+    ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩
+
+/-- The complete group return after adding the final turn correction. -/
+noncomputable def ellipticArcClosedState : ChiralHeisenbergState :=
+  chiralHeisenbergMul (-1) 1 2 ellipticArcReturnState ellipticArcTurnCorrection
+
+end Examples
 
 end Tools.UMTF

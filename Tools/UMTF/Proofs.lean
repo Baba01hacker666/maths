@@ -345,8 +345,279 @@ theorem chiralHeisenbergMul_assoc (m k gamma : ℝ)
       (chiralCompose m k middle.turn right.position) hTurn]
     ring
 
+/-! ## Worked examples -/
+
+namespace Examples
+
+/-- The Pell solution `(2, 1)` is the fundamental positive solution for `d = 3`. -/
+theorem pellFundamental_isFundamental : Pell.IsFundamental pellFundamental := by
+  refine ⟨by simp [pellFundamental], by simp [pellFundamental], ?_⟩
+  intro b hb
+  have hb₂ : (2 : ℤ) ≤ b.x := by omega
+  simpa [pellFundamental] using hb₂
+
+/-- The substitution `u = x + y`, `v = y` turns the tilted equation into
+Pell's equation `u² - 3v² = 1`. -/
+theorem tilted_eq_pell (x y : ℤ) :
+    x ^ 2 + 2 * x * y - 2 * y ^ 2 = (x + y) ^ 2 - 3 * y ^ 2 := by
+  ring
+
+/-- Negation of a Pell solution corresponds to negating both tilted coordinates. -/
+theorem pellToChiral_neg (p : Pell.Solution₁ 3) :
+    pellToChiral (-p) =
+      (- (pellToChiral p).1, - (pellToChiral p).2) := by
+  ext <;> simp [pellToChiral] <;> ring
+
+/-- Every point in the Pell orbit gives a solution of the tilted equation. -/
+theorem pellChiralOrbit_solves (n : ℤ) :
+    (pellChiralOrbit n).1 ^ 2 + 2 * (pellChiralOrbit n).1 * (pellChiralOrbit n).2 -
+      2 * (pellChiralOrbit n).2 ^ 2 = 1 := by
+  let p : Pell.Solution₁ 3 := pellFundamental ^ n
+  change (p.x - p.y) ^ 2 + 2 * (p.x - p.y) * p.y - 2 * p.y ^ 2 = 1
+  calc
+    (p.x - p.y) ^ 2 + 2 * (p.x - p.y) * p.y - 2 * p.y ^ 2 =
+        p.x ^ 2 - 3 * p.y ^ 2 := by ring
+    _ = 1 := p.prop
+
+/-- Every integer solution of `x² + 2xy - 2y² = 1` is, up to a common sign,
+a member of the Pell orbit transported to chiral coordinates. -/
+theorem tilted_integer_solutions_classification (x y : ℤ)
+    (hxy : x ^ 2 + 2 * x * y - 2 * y ^ 2 = 1) :
+    ∃ n : ℤ,
+      (x, y) = pellChiralOrbit n ∨
+        (x, y) = (- (pellChiralOrbit n).1, - (pellChiralOrbit n).2) := by
+  let solution : Pell.Solution₁ 3 := Pell.Solution₁.mk (x + y) y (by
+    rw [← tilted_eq_pell x y]
+    exact hxy)
+  obtain ⟨n, h | h⟩ :=
+      Pell.IsFundamental.eq_zpow_or_neg_zpow pellFundamental_isFundamental solution
+  · refine ⟨n, Or.inl ?_⟩
+    have hCoordinates := congrArg pellToChiral h
+    simpa [pellChiralOrbit, pellToChiral, solution] using hCoordinates
+  · refine ⟨n, Or.inr ?_⟩
+    have hCoordinates := congrArg pellToChiral h
+    rw [pellToChiral_neg] at hCoordinates
+    simpa [pellChiralOrbit, pellToChiral, solution] using hCoordinates
+
+/-- The negation of every Pell-orbit point is also a tilted unit solution. -/
+theorem pellChiralOrbit_neg_solves (n : ℤ) :
+    (-(pellChiralOrbit n).1) ^ 2 +
+      2 * (-(pellChiralOrbit n).1) * (-(pellChiralOrbit n).2) -
+      2 * (-(pellChiralOrbit n).2) ^ 2 = 1 := by
+  calc
+    (-(pellChiralOrbit n).1) ^ 2 +
+        2 * (-(pellChiralOrbit n).1) * (-(pellChiralOrbit n).2) -
+        2 * (-(pellChiralOrbit n).2) ^ 2 =
+        (pellChiralOrbit n).1 ^ 2 +
+          2 * (pellChiralOrbit n).1 * (pellChiralOrbit n).2 -
+          2 * (pellChiralOrbit n).2 ^ 2 := by ring
+    _ = 1 := pellChiralOrbit_solves n
+
+/-- The Pell-orbit classification is an exact description of all integer
+solutions, in both directions. -/
+theorem tilted_integer_solution_iff_pell_orbit (x y : ℤ) :
+    x ^ 2 + 2 * x * y - 2 * y ^ 2 = 1 ↔
+      ∃ n : ℤ,
+        (x, y) = pellChiralOrbit n ∨
+          (x, y) = (- (pellChiralOrbit n).1, - (pellChiralOrbit n).2) := by
+  constructor
+  · exact tilted_integer_solutions_classification x y
+  · rintro ⟨n, h | h⟩
+    · have hx := congrArg Prod.fst h
+      have hy := congrArg Prod.snd h
+      rw [hx, hy]
+      exact pellChiralOrbit_solves n
+    · have hx := congrArg Prod.fst h
+      have hy := congrArg Prod.snd h
+      rw [hx, hy]
+      exact pellChiralOrbit_neg_solves n
+
+/-- The step `(1, 1)` is a determinant-one UMTF generator for `m = 2`, `k = -2`. -/
+theorem pellForwardStep_isUnit : IsChiralUnit 2 (-2) pellForwardStep := by
+  norm_num [IsChiralUnit, chiralForm, pellForwardStep]
+
+/-- The inverse step `(3, -1)` is also a determinant-one UMTF generator. -/
+theorem pellBackwardStep_isUnit : IsChiralUnit 2 (-2) pellBackwardStep := by
+  norm_num [IsChiralUnit, chiralForm, pellBackwardStep]
+
+/-- Every natural forward iterate in the example solves the tilted unit equation. -/
+theorem pellForward_isUnit (n : ℕ) : IsChiralUnit 2 (-2) (pellForward n) := by
+  exact nStep_preserves_unit 2 (-2) pellForwardStep pellForwardStep_isUnit n
+
+/-- Every natural backward iterate in the example solves the tilted unit equation. -/
+theorem pellBackward_isUnit (n : ℕ) : IsChiralUnit 2 (-2) (pellBackward n) := by
+  exact nStep_preserves_unit 2 (-2) pellBackwardStep pellBackwardStep_isUnit n
+
+/-- First forward value in the displayed Pell orbit. -/
+theorem pellForward_zero : pellForward 0 = ⟨1, 0⟩ := by
+  norm_num [pellForward, nStep, chiralIdentity]
+
+/-- Second forward value in the displayed Pell orbit. -/
+theorem pellForward_one : pellForward 1 = ⟨1, 1⟩ := by
+  norm_num [pellForward, nStep, pellForwardStep, chiralIdentity, chiralCompose]
+
+/-- Third forward value in the displayed Pell orbit. -/
+theorem pellForward_two : pellForward 2 = ⟨3, 4⟩ := by
+  norm_num [pellForward, nStep, pellForwardStep, chiralIdentity, chiralCompose]
+
+/-- Fourth forward value in the displayed Pell orbit. -/
+theorem pellForward_three : pellForward 3 = ⟨11, 15⟩ := by
+  norm_num [pellForward, nStep, pellForwardStep, chiralIdentity, chiralCompose]
+
+/-- Fifth forward value in the displayed Pell orbit. -/
+theorem pellForward_four : pellForward 4 = ⟨41, 56⟩ := by
+  norm_num [pellForward, nStep, pellForwardStep, chiralIdentity, chiralCompose]
+
+/-- First backward value in the displayed Pell orbit. -/
+theorem pellBackward_one : pellBackward 1 = ⟨3, -1⟩ := by
+  norm_num [pellBackward, nStep, pellBackwardStep, chiralIdentity, chiralCompose]
+
+/-- Second backward value in the displayed Pell orbit. -/
+theorem pellBackward_two : pellBackward 2 = ⟨11, -4⟩ := by
+  norm_num [pellBackward, nStep, pellBackwardStep, chiralIdentity, chiralCompose]
+
+/-- Third backward value in the displayed Pell orbit. -/
+theorem pellBackward_three : pellBackward 3 = ⟨41, -15⟩ := by
+  norm_num [pellBackward, nStep, pellBackwardStep, chiralIdentity, chiralCompose]
+
+/-- The fractional real example is a chiral unit. -/
+theorem fractionalPellPair_isUnit : IsChiralUnit 2 (-2) fractionalPellPair := by
+  unfold IsChiralUnit chiralForm fractionalPellPair
+  have hsqrt : (Real.sqrt 6) ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  field_simp
+  nlinarith [hsqrt]
+
+/-- The elliptic example's turn coefficients satisfy the chiral unit identity. -/
+theorem ellipticArcTurn_isUnit : IsChiralUnit (-1) 1 ellipticArcTurn := by
+  norm_num [IsChiralUnit, chiralForm, ellipticArcTurn]
+
+/-- The second return-arc vector is the first one acted on by the chiral turn. -/
+theorem ellipticArcTurn_maps_first_vector :
+    chiralCompose (-1) 1 ellipticArcTurn ellipticArcVector1 = ellipticArcVector2 := by
+  ext <;> norm_num [chiralCompose, ellipticArcTurn, ellipticArcVector1,
+    ellipticArcVector2]
+
+/-- The centered cosine of the selected arc turn is `-1/7`. -/
+theorem ellipticArcTurn_centered_cosine :
+    chiralCenteredCosine (-1) ellipticArcTurn = -1 / 7 := by
+  norm_num [chiralCenteredCosine, ellipticArcTurn]
+
+/-- The selected elliptic arc turn is not a half-turn degeneracy. -/
+theorem ellipticArcTurn_not_degenerate :
+    chiralCenteredCosine (-1) ellipticArcTurn ≠ -1 := by
+  rw [ellipticArcTurn_centered_cosine]
+  norm_num
+
+/-- The two-step arc has a nonidentity residual turn; position and area closure
+alone do not return the full group element to the identity. -/
+theorem ellipticArcTurnAfterTwo_ne_identity :
+    ellipticArcTurnAfterTwo ≠ chiralIdentity := by
+  intro h
+  have hcos := congrArg ChiralPair.cosine h
+  norm_num [ellipticArcTurnAfterTwo, chiralCompose, ellipticArcTurn,
+    chiralIdentity] at hcos
+
+/-- The residual two-step turn remains a chiral unit. -/
+theorem ellipticArcTurnAfterTwo_isUnit :
+    IsChiralUnit (-1) 1 ellipticArcTurnAfterTwo := by
+  exact chiralCompose_isUnit (-1) 1 ellipticArcTurn ellipticArcTurn
+    ellipticArcTurn_isUnit ellipticArcTurn_isUnit
+
+/-- The exact outbound state has position `(6, 3)` and area coordinate `18`. -/
+theorem ellipticOutboundState_exact :
+    ellipticOutboundState = ⟨chiralIdentity, ⟨6, 3⟩, 18⟩ := by
+  ext <;> norm_num [ellipticOutboundState, translationState,
+    chiralHeisenbergMul, chiralHeisenbergIdentity, chiralIdentity,
+    chiralZero, chiralAdd, chiralOmega, chiralCompose,
+    ellipticOutboundVector1, ellipticOutboundVector2]
+
+/-- The straight return chord closes position but leaves central area `18`. -/
+theorem ellipticShortcutState_exact :
+    ellipticShortcutState = ⟨chiralIdentity, chiralZero, 18⟩ := by
+  rw [ellipticOutboundState_exact]
+  ext <;> norm_num [ellipticShortcutState, translationState,
+    chiralHeisenbergMul, chiralHeisenbergIdentity, chiralIdentity,
+    chiralZero, chiralAdd, chiralOmega, chiralCompose]
+
+/-- The two arc steps close position and area, but leave the turn `M(2 alpha)`. -/
+theorem ellipticArcReturnState_exact :
+    ellipticArcReturnState = ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩ := by
+  unfold ellipticArcReturnState ellipticArcStepState
+  rw [ellipticOutboundState_exact]
+  ext <;> norm_num [chiralHeisenbergMul, chiralIdentity, chiralZero,
+    chiralAdd, chiralOmega, chiralCompose, ellipticArcTurnAfterTwo,
+    ellipticArcTurn, ellipticArcVector1]
+
+/-- Appending the inverse of the residual turn closes the full group element. -/
+theorem ellipticArcClosedState_exact :
+    ellipticArcClosedState = chiralHeisenbergIdentity := by
+  rw [ellipticArcReturnState_exact]
+  change chiralHeisenbergMul (-1) 1 2
+      ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩
+      (chiralHeisenbergInverse (-1) 1
+        ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩) = chiralHeisenbergIdentity
+  exact chiralHeisenbergMul_inverse_right (-1) 1 2
+    ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩ ellipticArcTurnAfterTwo_isUnit
+
+/-- Chiral squared length of either arc step. -/
+theorem ellipticArcVector1_form :
+    chiralForm (-1) 1 ellipticArcVector1 = 63 / 4 := by
+  norm_num [chiralForm, ellipticArcVector1]
+
+/-- Chiral squared length of the shortcut chord. -/
+theorem ellipticShortcutVector_form :
+    chiralForm (-1) 1 ⟨-6, -3⟩ = 27 := by
+  norm_num [chiralForm]
+
+/-- Exact Randers cost of the straight return chord for drift `(3/10, 0)`. -/
+theorem ellipticShortcut_randers_cost :
+    chiralRandersCost (-1) 1 (3 / 10) 0 ⟨-6, -3⟩ = Real.sqrt 27 - 9 / 5 := by
+  norm_num [chiralRandersCost, chiralForm]
+
+/-- Exact Randers cost of the first arc leg for drift `(3/10, 0)`. -/
+theorem ellipticArcVector1_randers_cost :
+    chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector1 =
+      Real.sqrt (63 / 4) - 9 / 10 := by
+  norm_num [chiralRandersCost, chiralForm, ellipticArcVector1]
+
+/-- Exact radical simplification of the arc step length. -/
+theorem sqrt_sixty_three_four : Real.sqrt (63 / 4) = 3 * Real.sqrt 7 / 2 := by
+  apply (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by positivity)).2
+  nlinarith [Real.sq_sqrt (show 0 ≤ (7 : ℝ) by norm_num)]
+
+/-- Total forward Randers cost of the two return-arc steps. -/
+theorem ellipticArc_total_randers_cost :
+    chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector1 +
+      chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector2 =
+        3 * Real.sqrt 7 - 9 / 5 := by
+  norm_num [chiralRandersCost, chiralForm, ellipticArcVector1,
+    ellipticArcVector2, sqrt_sixty_three_four]
+
+/-- The tropical gauge of the straight shortcut endpoint is the area term. -/
+theorem ellipticShortcut_tropical_gauge (mu : ℝ) (hmu : 0 ≤ mu) :
+    chiralTropicalGauge (-1) 1 (3 / 10) 0 mu ellipticShortcutState =
+      Real.sqrt (18 * mu) := by
+  rw [ellipticShortcutState_exact]
+  change max (chiralRandersCost (-1) 1 (3 / 10) 0 chiralZero)
+    (Real.sqrt (mu * |(18 : ℝ)|)) = Real.sqrt (18 * mu)
+  simp [chiralRandersCost, chiralForm, chiralZero]
+  rw [abs_of_pos (by norm_num : (0 : ℝ) < 18)]
+  rw [show mu * 18 = 18 * mu by ring]
+  exact max_eq_right (Real.sqrt_nonneg _)
+
+/-- The tropical gauge vanishes on the position-and-area-closed arc endpoint,
+even before its residual turn is corrected. -/
+theorem ellipticArcReturn_tropical_gauge (mu : ℝ) :
+    chiralTropicalGauge (-1) 1 (3 / 10) 0 mu ellipticArcReturnState = 0 := by
+  rw [ellipticArcReturnState_exact]
+  simp [chiralTropicalGauge, chiralRandersCost, chiralForm, chiralZero]
+
+end Examples
+
 #print axioms chiralForm_compose
 #print axioms generatorIterates_areUnits
 #print axioms chiralHeisenbergMul_assoc
+#print axioms Examples.tilted_integer_solution_iff_pell_orbit
+#print axioms Examples.ellipticArcClosedState_exact
 
 end Tools.UMTF
