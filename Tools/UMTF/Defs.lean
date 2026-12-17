@@ -46,7 +46,7 @@ def IsChiralUnit (m k : ℝ) (p : ChiralPair) : Prop :=
 
 /-- The coordinate pair in the first column of the normalized UMTF generator.
 Here `normalizer² = 1 + m + k` is the determinant-normalization condition. -/
-def generatorPair (normalizer : ℝ) : ChiralPair :=
+noncomputable def generatorPair (normalizer : ℝ) : ChiralPair :=
   ⟨normalizer⁻¹, normalizer⁻¹⟩
 
 /-- The `n`-fold chiral product of a single step, for a natural-number step
