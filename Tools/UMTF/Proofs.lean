@@ -583,6 +583,12 @@ theorem ellipticArcVector1_randers_cost :
       Real.sqrt (63 / 4) - 9 / 10 := by
   norm_num [chiralRandersCost, chiralForm, ellipticArcVector1] <;> ring
 
+/-- Exact Randers cost of the second arc leg for drift `(3/10, 0)`. -/
+theorem ellipticArcVector2_randers_cost :
+    chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector2 =
+      Real.sqrt (63 / 4) - 9 / 10 := by
+  norm_num [chiralRandersCost, chiralForm, ellipticArcVector2] <;> ring
+
 /-- Exact radical simplification of the arc step length. -/
 theorem sqrt_sixty_three_four : Real.sqrt (63 / 4) = 3 * Real.sqrt 7 / 2 := by
   apply (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by positivity)).2
@@ -593,8 +599,9 @@ theorem ellipticArc_total_randers_cost :
     chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector1 +
       chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector2 =
         3 * Real.sqrt 7 - 9 / 5 := by
-  norm_num [chiralRandersCost, chiralForm, ellipticArcVector1,
-    ellipticArcVector2, sqrt_sixty_three_four] <;> ring
+  simp only [ellipticArcVector1_randers_cost, ellipticArcVector2_randers_cost,
+    sqrt_sixty_three_four]
+  ring
 
 /-- The tropical gauge of the straight shortcut endpoint is the area term. -/
 theorem ellipticShortcut_tropical_gauge (mu : ℝ) (hmu : 0 ≤ mu) :
@@ -603,9 +610,10 @@ theorem ellipticShortcut_tropical_gauge (mu : ℝ) (hmu : 0 ≤ mu) :
   rw [ellipticShortcutState_exact]
   change max (chiralRandersCost (-1) 1 (3 / 10) 0 chiralZero)
     (Real.sqrt (mu * |(18 : ℝ)|)) = Real.sqrt (18 * mu)
-  simp [chiralRandersCost, chiralForm, chiralZero]
+  rw [abs_of_pos (by norm_num : (0 : ℝ) < 18)]
   rw [show mu * 18 = 18 * mu by ring]
-  exact max_eq_right (Real.sqrt_nonneg _)
+  simp [chiralRandersCost, chiralForm, chiralZero] <;>
+    exact max_eq_right (Real.sqrt_nonneg _)
 
 /-- The tropical gauge vanishes on the position-and-area-closed arc endpoint,
 even before its residual turn is corrected. -/
