@@ -54,6 +54,10 @@ def chiralIdentity : ChiralPair := ⟨1, 0⟩
 def chiralInverse (m : ℝ) (p : ChiralPair) : ChiralPair :=
   ⟨p.cosine + m * p.sine, -p.sine⟩
 
+/-- The sine coordinate of the relative chiral composition. -/
+def chiralRelativeSine (m k : ℝ) (left right : ChiralPair) : ℝ :=
+  (chiralCompose m k (chiralInverse m left) right).sine
+
 /-- A chiral unit is a pair whose template has determinant one. -/
 def IsChiralUnit (m k : ℝ) (p : ChiralPair) : Prop :=
   chiralForm m k p = 1

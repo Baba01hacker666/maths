@@ -106,6 +106,82 @@ theorem chiralLawOfCosines (m k a b : ℝ) (left right : ChiralPair)
     chiralInner_eq_centeredCosine_relative]
   ring
 
+/-- The sine coordinate of the relative chiral composition equals the
+oriented area form of the two directions. -/
+theorem chiralRelativeSine_eq_omega (m k : ℝ) (left right : ChiralPair) :
+    chiralRelativeSine m k left right = chiralOmega left right := by
+  simp [chiralRelativeSine, chiralCompose, chiralInverse, chiralOmega]
+  ring
+
+/-- Scalar multiplication scales oriented area by the product of the scales. -/
+theorem chiralOmega_scale (a b : ℝ) (left right : ChiralPair) :
+    chiralOmega (chiralScale a left) (chiralScale b right) =
+      a * b * chiralOmega left right := by
+  simp [chiralOmega, chiralScale]
+  ring
+
+/-- The oriented areas of the three pairs of edges of a closed triangle agree. -/
+theorem chiralOmega_closed_triangle (first second third : ChiralPair)
+    (hClosure : chiralAdd (chiralAdd first second) third = chiralZero) :
+    chiralOmega first second = chiralOmega second third ∧
+      chiralOmega second third = chiralOmega third first := by
+  have hCos : first.cosine + second.cosine + third.cosine = 0 := by
+    have h := congrArg ChiralPair.cosine hClosure
+    simpa [chiralAdd, chiralZero] using h
+  have hSin : first.sine + second.sine + third.sine = 0 := by
+    have h := congrArg ChiralPair.sine hClosure
+    simpa [chiralAdd, chiralZero] using h
+  have hThird : third = chiralNeg (chiralAdd first second) := by
+    apply chiralPair_ext
+    · change third.cosine = -(first.cosine + second.cosine)
+      linarith
+    · change third.sine = -(first.sine + second.sine)
+      linarith
+  have hFirst : first = chiralNeg (chiralAdd second third) := by
+    apply chiralPair_ext
+    · change first.cosine = -(second.cosine + third.cosine)
+      linarith
+    · change first.sine = -(second.sine + third.sine)
+      linarith
+  constructor
+  · rw [hThird]
+    simp [chiralOmega, chiralNeg, chiralAdd]
+    ring
+  · rw [hFirst]
+    simp [chiralOmega, chiralNeg, chiralAdd]
+    ring
+
+/-- The cross-multiplied oriented-area relations for the edges of a closed
+triangle with scalar lengths `a`, `b`, and `c`. -/
+theorem chiralTriangle_scaled_area_relations (a b c : ℝ)
+    (first second third : ChiralPair)
+    (hClosure :
+      chiralAdd (chiralAdd (chiralScale a first) (chiralScale b second))
+        (chiralScale c third) = chiralZero) :
+    a * b * chiralOmega first second =
+        b * c * chiralOmega second third ∧
+      b * c * chiralOmega second third =
+        c * a * chiralOmega third first := by
+  simpa only [chiralOmega_scale] using
+    chiralOmega_closed_triangle (chiralScale a first) (chiralScale b second)
+      (chiralScale c third) hClosure
+
+/-- The cross-multiplied signed law of sines for a closed triangle whose three
+edge directions are chiral units. -/
+theorem chiralTriangle_sine_law_cross_multiplied (m k a b c : ℝ)
+    (first second third : ChiralPair)
+    (hFirst : IsChiralUnit m k first) (hSecond : IsChiralUnit m k second)
+    (hThird : IsChiralUnit m k third)
+    (hClosure :
+      chiralAdd (chiralAdd (chiralScale a first) (chiralScale b second))
+        (chiralScale c third) = chiralZero) :
+    a * b * chiralRelativeSine m k first second =
+        b * c * chiralRelativeSine m k second third ∧
+      b * c * chiralRelativeSine m k second third =
+        c * a * chiralRelativeSine m k third first := by
+  simpa only [chiralRelativeSine_eq_omega] using
+    chiralTriangle_scaled_area_relations a b c first second third hClosure
+
 /-- Composing on the left with the identity pair does not change a pair. -/
 theorem chiralCompose_identity_left (m k : ℝ) (p : ChiralPair) :
     chiralCompose m k chiralIdentity p = p := by
