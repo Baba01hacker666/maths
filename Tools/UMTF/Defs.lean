@@ -147,13 +147,13 @@ noncomputable def fractionalPellPair : ChiralPair :=
   ⟨Real.sqrt 6 / 3, Real.sqrt 6 / 6⟩
 
 /-- The elliptic turn `(cosine, sine)` used in the discrete return-arc example. -/
-def ellipticArcTurn : ChiralPair := ⟨-5 / 7, -8 / 7⟩
+noncomputable def ellipticArcTurn : ChiralPair := ⟨-5 / 7, -8 / 7⟩
 
 /-- First vector of the two-step return arc. -/
-def ellipticArcVector1 : ChiralPair := ⟨-3, -9 / 2⟩
+noncomputable def ellipticArcVector1 : ChiralPair := ⟨-3, -9 / 2⟩
 
 /-- Second vector of the two-step return arc. -/
-def ellipticArcVector2 : ChiralPair := ⟨-3, 3 / 2⟩
+noncomputable def ellipticArcVector2 : ChiralPair := ⟨-3, 3 / 2⟩
 
 /-- First outbound vector in the zero-holonomy example. -/
 def ellipticOutboundVector1 : ChiralPair := ⟨6, 0⟩
@@ -177,7 +177,7 @@ noncomputable def ellipticShortcutState : ChiralHeisenbergState :=
     (translationState ⟨-6, -3⟩)
 
 /-- A single chiral step of the curved return arc. -/
-def ellipticArcStepState : ChiralHeisenbergState :=
+noncomputable def ellipticArcStepState : ChiralHeisenbergState :=
   ⟨ellipticArcTurn, ellipticArcVector1, 0⟩
 
 /-- The result after the two curved return steps. Its position and area vanish;
@@ -188,11 +188,11 @@ noncomputable def ellipticArcReturnState : ChiralHeisenbergState :=
     ellipticArcStepState
 
 /-- Net turn after the two equal arc steps. -/
-def ellipticArcTurnAfterTwo : ChiralPair :=
+noncomputable def ellipticArcTurnAfterTwo : ChiralPair :=
   chiralCompose (-1) 1 ellipticArcTurn ellipticArcTurn
 
 /-- A final pure turn cancelling the residual `2*alpha` turn. -/
-def ellipticArcTurnCorrection : ChiralHeisenbergState :=
+noncomputable def ellipticArcTurnCorrection : ChiralHeisenbergState :=
   chiralHeisenbergInverse (-1) 1
     ⟨ellipticArcTurnAfterTwo, chiralZero, 0⟩
 
