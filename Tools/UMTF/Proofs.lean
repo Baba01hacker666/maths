@@ -149,7 +149,98 @@ theorem generatorIterates_areUnits (m k normalizer : ℝ)
   exact nStep_preserves_unit m k (generatorPair normalizer)
     (generatorPair_isUnit m k normalizer hScale hScale_ne) n
 
+/-- Two chiral-Heisenberg states are equal when their turn, position, and area
+coordinates are equal. -/
+@[ext]
+theorem chiralHeisenbergState_ext {left right : ChiralHeisenbergState}
+    (hTurn : left.turn = right.turn) (hPosition : left.position = right.position)
+    (hArea : left.area = right.area) : left = right := by
+  rcases left with ⟨leftTurn, leftPosition, leftArea⟩
+  rcases right with ⟨rightTurn, rightPosition, rightArea⟩
+  change leftTurn = rightTurn at hTurn
+  change leftPosition = rightPosition at hPosition
+  change leftArea = rightArea at hArea
+  subst rightTurn
+  subst rightPosition
+  subst rightArea
+  rfl
+
+/-- The chiral form is preserved by acting with a determinant-one turn. -/
+theorem chiralForm_action (m k : ℝ) (turn vector : ChiralPair)
+    (hTurn : IsChiralUnit m k turn) :
+    chiralForm m k (chiralCompose m k turn vector) = chiralForm m k vector := by
+  calc
+    chiralForm m k (chiralCompose m k turn vector) =
+        chiralForm m k turn * chiralForm m k vector :=
+      chiralForm_compose m k turn vector
+    _ = chiralForm m k vector := by
+      rw [show chiralForm m k turn = 1 from hTurn]
+      ring
+
+/-- Applying a chiral turn scales oriented area by the determinant of its
+template. -/
+theorem chiralOmega_compose (m k : ℝ) (turn left right : ChiralPair) :
+    chiralOmega (chiralCompose m k turn left) (chiralCompose m k turn right) =
+      chiralForm m k turn * chiralOmega left right := by
+  simp only [chiralOmega, chiralCompose, chiralForm]
+  ring
+
+/-- A determinant-one chiral turn preserves oriented symplectic area. -/
+theorem chiralOmega_action (m k : ℝ) (turn left right : ChiralPair)
+    (hTurn : IsChiralUnit m k turn) :
+    chiralOmega (chiralCompose m k turn left) (chiralCompose m k turn right) =
+      chiralOmega left right := by
+  calc
+    chiralOmega (chiralCompose m k turn left) (chiralCompose m k turn right) =
+        chiralForm m k turn * chiralOmega left right :=
+      chiralOmega_compose m k turn left right
+    _ = chiralOmega left right := by
+      rw [show chiralForm m k turn = 1 from hTurn]
+      ring
+
+/-- The oriented area form is additive in its left argument. -/
+theorem chiralOmega_add_left (left₁ left₂ right : ChiralPair) :
+    chiralOmega (chiralAdd left₁ left₂) right =
+      chiralOmega left₁ right + chiralOmega left₂ right := by
+  simp [chiralOmega, chiralAdd]
+  ring
+
+/-- The oriented area form is additive in its right argument. -/
+theorem chiralOmega_add_right (left right₁ right₂ : ChiralPair) :
+    chiralOmega left (chiralAdd right₁ right₂) =
+      chiralOmega left right₁ + chiralOmega left right₂ := by
+  simp [chiralOmega, chiralAdd]
+  ring
+
+/-- Chiral action is additive in the vector acted on. -/
+theorem chiralCompose_add_right (m k : ℝ) (turn left right : ChiralPair) :
+    chiralCompose m k turn (chiralAdd left right) =
+      chiralAdd (chiralCompose m k turn left) (chiralCompose m k turn right) := by
+  ext <;> simp [chiralCompose, chiralAdd] <;> ring
+
+/-- The semidirect Heisenberg product is associative when the first turn has
+determinant one. -/
+theorem chiralHeisenbergMul_assoc (m k gamma : ℝ)
+    (left middle right : ChiralHeisenbergState)
+    (hTurn : IsChiralUnit m k left.turn) :
+    chiralHeisenbergMul m k gamma
+        (chiralHeisenbergMul m k gamma left middle) right =
+      chiralHeisenbergMul m k gamma left
+        (chiralHeisenbergMul m k gamma middle right) := by
+  apply chiralHeisenbergState_ext
+  · exact chiralCompose_assoc m k left.turn middle.turn right.turn
+  · ext <;> simp [chiralHeisenbergMul, chiralAdd, chiralCompose] <;> ring
+  · simp only [chiralHeisenbergMul]
+    rw [chiralCompose_assoc m k left.turn middle.turn right.position]
+    rw [chiralOmega_add_left]
+    rw [chiralCompose_add_right]
+    rw [chiralOmega_add_right]
+    rw [chiralOmega_action m k left.turn middle.position
+      (chiralCompose m k middle.turn right.position) hTurn]
+    ring
+
 #print axioms chiralForm_compose
 #print axioms generatorIterates_areUnits
+#print axioms chiralHeisenbergMul_assoc
 
 end Tools.UMTF

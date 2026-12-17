@@ -3,11 +3,10 @@ import Mathlib
 /-!
 # UMTF algebraic definitions
 
-This file formalizes the two-coordinate chiral algebra from `1.md`. It focuses
-on the finite, algebraic core: the chiral quadratic form, the addition law for
-pairs, and natural iterates of a normalized generator. Continuous matrix powers,
-the Heisenberg lift, and the gauge constructions remain outside the current
-formalization.
+This file formalizes the finite algebraic core of the UMTF proposal: the
+chiral-pair product and natural iterates, together with coordinate definitions
+for the chiral-Heisenberg group law. Continuous matrix powers and the gauge
+constructions remain outside the current formalization.
 -/
 
 namespace Tools.UMTF
@@ -48,6 +47,48 @@ def IsChiralUnit (m k : ℝ) (p : ChiralPair) : Prop :=
 Here `normalizer² = 1 + m + k` is the determinant-normalization condition. -/
 noncomputable def generatorPair (normalizer : ℝ) : ChiralPair :=
   ⟨normalizer⁻¹, normalizer⁻¹⟩
+
+/-- Coordinate-wise addition of two plane vectors represented as pairs. -/
+def chiralAdd (left right : ChiralPair) : ChiralPair :=
+  ⟨left.cosine + right.cosine, left.sine + right.sine⟩
+
+/-- The zero plane vector. -/
+def chiralZero : ChiralPair := ⟨0, 0⟩
+
+/-- Negation of a plane vector. -/
+def chiralNeg (v : ChiralPair) : ChiralPair :=
+  ⟨-v.cosine, -v.sine⟩
+
+/-- The canonical oriented area form `x₁*y₂ - y₁*x₂`. -/
+def chiralOmega (left right : ChiralPair) : ℝ :=
+  left.cosine * right.sine - left.sine * right.cosine
+
+/-- A coordinate description of a chiral-Heisenberg group element: its chiral
+turn, plane displacement, and central area coordinate. -/
+structure ChiralHeisenbergState where
+  turn : ChiralPair
+  position : ChiralPair
+  area : ℝ
+
+/-- The semidirect Heisenberg composition law for chiral states. -/
+def chiralHeisenbergMul (m k gamma : ℝ)
+    (left right : ChiralHeisenbergState) : ChiralHeisenbergState :=
+  ⟨chiralCompose m k left.turn right.turn,
+    chiralAdd left.position (chiralCompose m k left.turn right.position),
+    left.area + right.area +
+      gamma / 2 * chiralOmega left.position
+        (chiralCompose m k left.turn right.position)⟩
+
+/-- The identity state: no turn, displacement, or area. -/
+def chiralHeisenbergIdentity : ChiralHeisenbergState :=
+  ⟨chiralIdentity, chiralZero, 0⟩
+
+/-- The inverse candidate in the chiral-Heisenberg coordinates. -/
+def chiralHeisenbergInverse (m k : ℝ) (state : ChiralHeisenbergState) :
+    ChiralHeisenbergState :=
+  ⟨chiralInverse m state.turn,
+    chiralNeg (chiralCompose m k (chiralInverse m state.turn) state.position),
+    -state.area⟩
 
 /-- The `n`-fold chiral product of a single step, for a natural-number step
 count. -/
