@@ -71,7 +71,7 @@ structure ChiralHeisenbergState where
   area : ℝ
 
 /-- The semidirect Heisenberg composition law for chiral states. -/
-def chiralHeisenbergMul (m k gamma : ℝ)
+noncomputable def chiralHeisenbergMul (m k gamma : ℝ)
     (left right : ChiralHeisenbergState) : ChiralHeisenbergState :=
   ⟨chiralCompose m k left.turn right.turn,
     chiralAdd left.position (chiralCompose m k left.turn right.position),
