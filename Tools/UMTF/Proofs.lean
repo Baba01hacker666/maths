@@ -65,6 +65,13 @@ theorem chiralMatrix_compose (m k : ℝ) (left right : ChiralPair) :
   fin_cases i <;> fin_cases j <;>
     simp [chiralMatrix, chiralCompose, Matrix.mul_apply, Fin.sum_univ_succ] <;> ring
 
+/-- The determinant of the chiral matrix is its chiral quadratic form. -/
+theorem chiralMatrix_det_eq_form (m k : ℝ) (p : ChiralPair) :
+    (chiralMatrix m k p).det = chiralForm m k p := by
+  rw [Matrix.det_fin_two]
+  simp [chiralMatrix, chiralForm]
+  ring
+
 /-- Composing on the left with the identity pair does not change a pair. -/
 theorem chiralCompose_identity_left (m k : ℝ) (p : ChiralPair) :
     chiralCompose m k chiralIdentity p = p := by

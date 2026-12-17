@@ -79,7 +79,7 @@ general Randers or gauge inequality.
 - `Proofs.lean`: algebraic laws, conditional chiral-Heisenberg laws, and the
   example proofs.
 - Core results: `chiralForm_compose`, `chiralMatrix_compose`,
-  `generatorPair_isUnit`, `generatorIterates_areUnits`,
+  `chiralMatrix_det_eq_form`, `generatorPair_isUnit`, `generatorIterates_areUnits`,
   `chiralHeisenbergMul_inverse_left`,
   `chiralHeisenbergMul_inverse_right`, and `chiralHeisenbergMul_assoc`.
 - Pell results: `Examples.tilted_integer_solution_iff_pell_orbit`,
