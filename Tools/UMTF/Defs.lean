@@ -25,6 +25,12 @@ def chiralForm (m k : ℝ) (p : ChiralPair) : ℝ :=
 noncomputable def chiralCenteredCosine (m : ℝ) (p : ChiralPair) : ℝ :=
   p.cosine + m / 2 * p.sine
 
+/-- The symmetric bilinear form obtained by polarizing `chiralForm`. -/
+noncomputable def chiralInner (m k : ℝ) (left right : ChiralPair) : ℝ :=
+  left.cosine * right.cosine +
+    m / 2 * (left.cosine * right.sine + left.sine * right.cosine) +
+    k * left.sine * right.sine
+
 /-- The determinant of the chiral template
 `[[c, -k*s], [s, c + m*s]]`, written as a scalar expression. -/
 def chiralDeterminant (m k : ℝ) (p : ChiralPair) : ℝ :=
@@ -67,6 +73,10 @@ def chiralZero : ChiralPair := ⟨0, 0⟩
 /-- Negation of a plane vector. -/
 def chiralNeg (v : ChiralPair) : ChiralPair :=
   ⟨-v.cosine, -v.sine⟩
+
+/-- Scalar multiplication of a plane vector. -/
+def chiralScale (r : ℝ) (v : ChiralPair) : ChiralPair :=
+  ⟨r * v.cosine, r * v.sine⟩
 
 /-- The canonical oriented area form `x₁*y₂ - y₁*x₂`. -/
 def chiralOmega (left right : ChiralPair) : ℝ :=

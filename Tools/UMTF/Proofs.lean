@@ -72,6 +72,40 @@ theorem chiralMatrix_det_eq_form (m k : ℝ) (p : ChiralPair) :
   simp [chiralMatrix, chiralForm]
   ring
 
+/-- The chiral inner product equals the centered cosine of the relative
+composition with the formal inverse of its first argument. -/
+theorem chiralInner_eq_centeredCosine_relative (m k : ℝ)
+    (left right : ChiralPair) :
+    chiralInner m k left right =
+      chiralCenteredCosine m (chiralCompose m k (chiralInverse m left) right) := by
+  simp [chiralInner, chiralCenteredCosine, chiralCompose, chiralInverse]
+  ring
+
+/-- The chiral form of the difference of two scaled vectors expands by the
+polarized bilinear form. -/
+theorem chiralForm_scaled_difference (m k a b : ℝ)
+    (left right : ChiralPair) :
+    chiralForm m k
+        (chiralAdd (chiralScale b right) (chiralNeg (chiralScale a left))) =
+      b ^ 2 * chiralForm m k right + a ^ 2 * chiralForm m k left -
+        2 * a * b * chiralInner m k left right := by
+  simp [chiralForm, chiralInner, chiralScale, chiralAdd, chiralNeg]
+  ring
+
+/-- The chiral law of cosines for two scaled determinant-one directions. -/
+theorem chiralLawOfCosines (m k a b : ℝ) (left right : ChiralPair)
+    (hleft : IsChiralUnit m k left) (hright : IsChiralUnit m k right) :
+    chiralForm m k
+        (chiralAdd (chiralScale b right) (chiralNeg (chiralScale a left))) =
+      a ^ 2 + b ^ 2 -
+        2 * a * b *
+          chiralCenteredCosine m (chiralCompose m k (chiralInverse m left) right) := by
+  rw [chiralForm_scaled_difference]
+  rw [show chiralForm m k left = 1 from hleft,
+    show chiralForm m k right = 1 from hright,
+    chiralInner_eq_centeredCosine_relative]
+  ring
+
 /-- Composing on the left with the identity pair does not change a pair. -/
 theorem chiralCompose_identity_left (m k : ℝ) (p : ChiralPair) :
     chiralCompose m k chiralIdentity p = p := by
