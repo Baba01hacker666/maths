@@ -270,6 +270,44 @@ theorem chiralTranslationState_mul (m k gamma : ℝ) (left right : ChiralPair) :
   ext <;> simp [chiralHeisenbergMul, chiralTranslationState, chiralIdentity,
     chiralAdd, chiralCompose, chiralOmega] <;> ring
 
+/-- A closed three-step translation loop has zero displacement and central
+area equal to `gamma / 2 * omega(first, second)`. -/
+theorem chiralTranslation_triangle_holonomy (m k gamma : ℝ)
+    (first second third : ChiralPair)
+    (hClosure : chiralAdd (chiralAdd first second) third = chiralZero) :
+    chiralHeisenbergMul m k gamma
+      (chiralHeisenbergMul m k gamma
+        (chiralTranslationState first) (chiralTranslationState second))
+      (chiralTranslationState third) =
+      ⟨chiralIdentity, chiralZero, gamma / 2 * chiralOmega first second⟩ := by
+  have hCos : (chiralAdd first second).cosine = -third.cosine := by
+    have h := congrArg ChiralPair.cosine hClosure
+    simp only [chiralAdd, chiralZero] at h
+    change (first.cosine + second.cosine) + third.cosine = 0 at h
+    change first.cosine + second.cosine = -third.cosine
+    linarith
+  have hSin : (chiralAdd first second).sine = -third.sine := by
+    have h := congrArg ChiralPair.sine hClosure
+    simp only [chiralAdd, chiralZero] at h
+    change (first.sine + second.sine) + third.sine = 0 at h
+    change first.sine + second.sine = -third.sine
+    linarith
+  have hOmega : chiralOmega (chiralAdd first second) third = 0 := by
+    change (chiralAdd first second).cosine * third.sine -
+      (chiralAdd first second).sine * third.cosine = 0
+    rw [hCos, hSin]
+    ring
+  rw [chiralTranslationState_mul]
+  apply chiralHeisenbergState_ext
+  · simp [chiralHeisenbergMul, chiralTranslationState,
+      chiralIdentity, chiralCompose]
+  · simpa [chiralHeisenbergMul, chiralTranslationState,
+      chiralIdentity, chiralCompose] using hClosure
+  · simp [chiralHeisenbergMul, chiralTranslationState,
+      chiralIdentity, chiralCompose]
+    rw [hOmega]
+    ring
+
 /-- The commutator of two pure translations has zero displacement and central
 coordinate `gamma * omega(left, right)`. -/
 theorem chiralTranslation_commutator (m k gamma : ℝ) (left right : ChiralPair) :
