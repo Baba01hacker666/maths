@@ -3,10 +3,13 @@ name: Lean check
 # Build every tool (including Tools/TetrationC2) and run the repo's
 # sorry/forbidden-axiom scan on pushes and pull requests, so Lean breakage is
 # caught automatically instead of waiting for a manual `bash scripts/check.sh`.
+#
+# The workflow runs on every pushed branch (not just `main`) so that work in
+# progress is validated by CI while it is still in a feature branch.
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -32,5 +35,25 @@ jobs:
           restore-keys: |
             lean-${{ runner.os }}-
 
+      - name: Fetch dependencies and prebuilt Mathlib oleans
+        run: |
+          lake exe cache get
+          lake --version
+
       - name: Build and check (sorry / forbidden axioms)
         run: bash scripts/check.sh
+
+      - name: Check scratch proofs (never fails the build)
+        if: always()
+        run: |
+          set +e
+          for f in Tools/TetrationC2/scratch/*.lean; do
+            [ -e "$f" ] || continue
+            echo "===== $f ====="
+            lake env lean "$f" 2>&1 | tee /tmp/scratch.log
+            echo "===== exit: ${PIPESTATUS[0]} ====="
+            grep -n "error:" /tmp/scratch.log | head -40 | while IFS= read -r line; do
+              echo "::warning title=Lean scratch::${line}"
+            done
+          done
+          exit 0
