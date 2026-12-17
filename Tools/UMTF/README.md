@@ -70,8 +70,10 @@ For drift `(3/10, 0)`, the straight-chord Randers cost is
 `sqrt(27) - 9/5`; each arc leg costs `sqrt(63/4) - 9/10`, so the two-leg cost
 is `3*sqrt(7) - 9/5`. The defined `p = infinity` tropical gauge is proved to
 be `sqrt(18*mu)` at the shortcut endpoint and zero at the position-and-area
-closed arc endpoint. These are endpoint calculations for this example, not a
-general Randers or gauge inequality.
+closed arc endpoint. For positive `mu`, this makes the arc endpoint's tropical
+gauge smaller, even though its two-leg Randers cost exceeds the chord's. These
+are endpoint comparisons for this example, not general Randers or gauge
+inequalities.
 
 ## Lean files and key results
 
@@ -89,8 +91,10 @@ general Randers or gauge inequality.
 - Return-arc results: `Examples.ellipticArcReturnState_exact`,
   `Examples.ellipticArcClosedState_exact`,
   `Examples.ellipticArc_total_randers_cost`,
-  `Examples.ellipticShortcut_tropical_gauge`, and
-  `Examples.ellipticArcReturn_tropical_gauge`.
+  `Examples.ellipticShortcut_randers_cost_lt_arc`,
+  `Examples.ellipticShortcut_tropical_gauge`,
+  `Examples.ellipticArcReturn_tropical_gauge`, and
+  `Examples.ellipticArcReturn_tropical_gauge_lt_shortcut`.
 
 Import `Tools.UMTF.Proofs` to use the theorems.
 
@@ -106,7 +110,7 @@ their stated hypotheses.
 
 ## Validation
 
-GitHub Actions `Lean check` passed on commit `0554bf4` (run `50020903047`).
+GitHub Actions `Lean check` passed on commit `94ee644` (run `50021950094`).
 Lean and Lake are not available locally in this checkout; use push-triggered
 GitHub CI for Lean validation.
 

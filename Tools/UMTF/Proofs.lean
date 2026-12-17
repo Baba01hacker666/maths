@@ -641,6 +641,24 @@ theorem ellipticArc_total_randers_cost :
     sqrt_sixty_three_four]
   ring
 
+/-- A radical identity used to compare the chord and the two arc legs. -/
+theorem sqrt_sixty_three : Real.sqrt 63 = 3 * Real.sqrt 7 := by
+  apply (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by positivity)).2
+  nlinarith [Real.sq_sqrt (show 0 ≤ (7 : ℝ) by norm_num)]
+
+/-- For the selected drift, the straight return chord has lower Randers cost
+than the two return-arc legs taken together. -/
+theorem ellipticShortcut_randers_cost_lt_arc :
+    chiralRandersCost (-1) 1 (3 / 10) 0 ⟨-6, -3⟩ <
+      chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector1 +
+        chiralRandersCost (-1) 1 (3 / 10) 0 ellipticArcVector2 := by
+  rw [ellipticShortcut_randers_cost, ellipticArc_total_randers_cost]
+  have hroot : Real.sqrt 27 < Real.sqrt 63 := by
+    apply (Real.sqrt_lt_sqrt_iff (by norm_num : (0 : ℝ) ≤ 27)).2
+    norm_num
+  rw [sqrt_sixty_three] at hroot
+  linarith
+
 /-- The tropical gauge of the straight shortcut endpoint is the area term. -/
 theorem ellipticShortcut_tropical_gauge (mu : ℝ) (hmu : 0 ≤ mu) :
     chiralTropicalGauge (-1) 1 (3 / 10) 0 mu ellipticShortcutState =
@@ -659,6 +677,15 @@ theorem ellipticArcReturn_tropical_gauge (mu : ℝ) :
     chiralTropicalGauge (-1) 1 (3 / 10) 0 mu ellipticArcReturnState = 0 := by
   rw [ellipticArcReturnState_exact]
   simp [chiralTropicalGauge, chiralRandersCost, chiralForm, chiralZero]
+
+/-- For positive area weight, the position-and-area-closed arc endpoint has a
+smaller tropical gauge than the straight shortcut endpoint. -/
+theorem ellipticArcReturn_tropical_gauge_lt_shortcut (mu : ℝ) (hmu : 0 < mu) :
+    chiralTropicalGauge (-1) 1 (3 / 10) 0 mu ellipticArcReturnState <
+      chiralTropicalGauge (-1) 1 (3 / 10) 0 mu ellipticShortcutState := by
+  rw [ellipticArcReturn_tropical_gauge,
+    ellipticShortcut_tropical_gauge mu hmu.le]
+  exact Real.sqrt_pos.2 (mul_pos (by norm_num : (0 : ℝ) < 18) hmu)
 
 end Examples
 

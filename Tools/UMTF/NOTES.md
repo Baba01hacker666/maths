@@ -2,11 +2,11 @@
 
 ## Next steps
 
-1. Verify and formalize the general spectral formulas and a concrete `2 × 2`
-   matrix representation of `chiralCompose`.
-2. Check the general holonomy and curved-arc identities in `1.md` independently
-   before proving them; preserve hypotheses such as determinant-one turns and
-   nondegenerate centered cosine.
+1. Review the spectral formulas and identify which are meaningful for integer,
+   rational, or arbitrary real exponents before choosing formal statements.
+2. Extend holonomy coverage from pure-translation commutators to mixed
+   step-then-turn closure gaps and triangle holonomy; check each identity in
+   `1.md` independently and preserve determinant-one hypotheses.
 3. Formalize the Randers wind-limit and only then attempt general cost or
    tropical-gauge inequalities. The current gauge results are example-specific.
 4. Keep `README.md` and the UMTF row in `STATUS.md` synchronized with CI.
@@ -24,6 +24,12 @@
   real unit. Added the `(m, k, gamma) = (-1, 1, 2)` elliptic return-arc example,
   its state closure, exact Randers costs, and endpoint tropical-gauge results.
   GitHub Actions passed at `d689804` (run `50019275566`).
+- 2026-12-17: Added the concrete `2 × 2` chiral matrix, proved that matrix
+  multiplication realizes `chiralCompose`, and identified its determinant with
+  `chiralForm`. GitHub Actions passed at `0554bf4` (run `50020903047`).
+- 2026-12-17: Proved that the commutator of any two pure translations returns
+  zero position and leaves central area `gamma * omega(left, right)`. GitHub
+  Actions passed at `94ee644` (run `50021950094`).
 
 ## Current scope and limits
 
