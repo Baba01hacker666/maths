@@ -34,7 +34,9 @@ remain units.
 The chiral-Heisenberg coordinate state records a turn, a plane displacement,
 and a signed central-area coordinate. Its product has an unconditional
 identity law, conditional left and right inverse laws, and conditional
-associativity when the first state's turn has `Q = 1`.
+associativity when the first state's turn has `Q = 1`. For pure translations,
+the commutator returns to zero displacement and leaves central coordinate
+`gamma * omega(left, right)`.
 
 ## Formalized worked examples
 
@@ -80,7 +82,7 @@ general Randers or gauge inequality.
   example proofs.
 - Core results: `chiralForm_compose`, `chiralMatrix_compose`,
   `chiralMatrix_det_eq_form`, `generatorPair_isUnit`, `generatorIterates_areUnits`,
-  `chiralHeisenbergMul_inverse_left`,
+  `chiralTranslation_commutator`, `chiralHeisenbergMul_inverse_left`,
   `chiralHeisenbergMul_inverse_right`, and `chiralHeisenbergMul_assoc`.
 - Pell results: `Examples.tilted_integer_solution_iff_pell_orbit`,
   `Examples.pellForward_isUnit`, and `Examples.fractionalPellPair_isUnit`.
@@ -104,7 +106,7 @@ their stated hypotheses.
 
 ## Validation
 
-GitHub Actions `Lean check` passed on commit `d689804` (run `50019275566`).
+GitHub Actions `Lean check` passed on commit `0554bf4` (run `50020903047`).
 Lean and Lake are not available locally in this checkout; use push-triggered
 GitHub CI for Lean validation.
 

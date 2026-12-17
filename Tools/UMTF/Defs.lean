@@ -92,6 +92,10 @@ noncomputable def chiralHeisenbergMul (m k gamma : ℝ)
 def chiralHeisenbergIdentity : ChiralHeisenbergState :=
   ⟨chiralIdentity, chiralZero, 0⟩
 
+/-- A pure translation in the chiral-Heisenberg state coordinates. -/
+def chiralTranslationState (v : ChiralPair) : ChiralHeisenbergState :=
+  ⟨chiralIdentity, v, 0⟩
+
 /-- The inverse candidate in the chiral-Heisenberg coordinates. -/
 def chiralHeisenbergInverse (m k : ℝ) (state : ChiralHeisenbergState) :
     ChiralHeisenbergState :=

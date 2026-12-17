@@ -261,6 +261,29 @@ theorem chiralCompose_neg_right (m k : ℝ) (turn vector : ChiralPair) :
       chiralNeg (chiralCompose m k turn vector) := by
   ext <;> simp [chiralCompose, chiralNeg] <;> ring
 
+/-- The product of two pure translations records their signed area in the
+central coordinate. -/
+theorem chiralTranslationState_mul (m k gamma : ℝ) (left right : ChiralPair) :
+    chiralHeisenbergMul m k gamma (chiralTranslationState left)
+        (chiralTranslationState right) =
+      ⟨chiralIdentity, chiralAdd left right, gamma / 2 * chiralOmega left right⟩ := by
+  ext <;> simp [chiralHeisenbergMul, chiralTranslationState, chiralIdentity,
+    chiralAdd, chiralCompose, chiralOmega] <;> ring
+
+/-- The commutator of two pure translations has zero displacement and central
+coordinate `gamma * omega(left, right)`. -/
+theorem chiralTranslation_commutator (m k gamma : ℝ) (left right : ChiralPair) :
+    chiralHeisenbergMul m k gamma
+      (chiralHeisenbergMul m k gamma
+        (chiralHeisenbergMul m k gamma
+          (chiralTranslationState left) (chiralTranslationState right))
+        (chiralTranslationState (chiralNeg left)))
+      (chiralTranslationState (chiralNeg right)) =
+      ⟨chiralIdentity, chiralZero, gamma * chiralOmega left right⟩ := by
+  ext <;> simp [chiralHeisenbergMul, chiralTranslationState,
+    chiralIdentity, chiralZero, chiralAdd, chiralNeg, chiralCompose,
+    chiralOmega] <;> ring
+
 /-- The identity state is a left identity for the chiral-Heisenberg product. -/
 theorem chiralHeisenbergMul_identity_left (m k gamma : ℝ)
     (state : ChiralHeisenbergState) :
