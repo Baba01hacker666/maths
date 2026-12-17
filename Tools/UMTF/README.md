@@ -36,7 +36,9 @@ and a signed central-area coordinate. Its product has an unconditional
 identity law, conditional left and right inverse laws, and conditional
 associativity when the first state's turn has `Q = 1`. For pure translations,
 the commutator returns to zero displacement and leaves central coordinate
-`gamma * omega(left, right)`.
+`gamma * omega(left, right)`. For the step-then-turn states
+`(turnᵢ, (lengthᵢ, 0), 0)`, the difference between the two multiplication
+orders is also proved coordinatewise for both position and central area.
 
 ## Formalized worked examples
 
@@ -84,7 +86,8 @@ inequalities.
   example proofs.
 - Core results: `chiralForm_compose`, `chiralMatrix_compose`,
   `chiralMatrix_det_eq_form`, `generatorPair_isUnit`, `generatorIterates_areUnits`,
-  `chiralTranslation_commutator`, `chiralHeisenbergMul_inverse_left`,
+  `chiralTranslation_commutator`, `chiralStepTurn_swap_gaps`,
+  `chiralHeisenbergMul_inverse_left`,
   `chiralHeisenbergMul_inverse_right`, and `chiralHeisenbergMul_assoc`.
 - Pell results: `Examples.tilted_integer_solution_iff_pell_orbit`,
   `Examples.pellForward_isUnit`, and `Examples.fractionalPellPair_isUnit`.
@@ -101,12 +104,14 @@ Import `Tools.UMTF.Proofs` to use the theorems.
 ## Conjectures / unchecked proposal claims
 
 The formalization does **not** establish the proposal's general continuous
-spectral formulas or continuous matrix powers; the general commutator, triangle,
-and holonomy identities; the closed forms for arbitrary discrete arcs or the
-quarter-disk balance; the Randers wind-limit positivity/bounds; or the general
-Carnot homogeneity and triangle inequality for the tropical gauges. The
-specific examples listed above are proved, but should not be generalized beyond
-their stated hypotheses.
+spectral formulas or continuous matrix powers; triangle holonomy and signed
+sine laws; arbitrary closed forms for discrete arcs or the quarter-disk
+balance; Randers wind-limit positivity/bounds; or the general Carnot
+homogeneity and triangle inequality for the tropical gauges. It does prove the
+pure-translation commutator and the stated step-then-turn swap gaps, but those
+results do not establish the remaining triangle or path claims. The specific
+examples listed above are proved, but should not be generalized beyond their
+stated hypotheses.
 
 ## Validation
 
@@ -116,7 +121,7 @@ GitHub CI for Lean validation.
 
 ## Next steps
 
-- Review and formalize the general spectral formulas and matrix representation.
-- Then address the remaining holonomy, curved-arc, Randers-bound, and tropical
+- Review and formalize meaningful integer and continuous spectral formulas.
+- Then address the remaining triangle holonomy, curved-arc, Randers-bound, and tropical
   gauge claims one at a time, checking each statement against `1.md` before
   documenting it as proved.

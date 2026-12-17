@@ -284,7 +284,24 @@ theorem chiralTranslation_commutator (m k gamma : ℝ) (left right : ChiralPair)
     chiralIdentity, chiralZero, chiralAdd, chiralNeg, chiralCompose,
     chiralOmega] <;> ring
 
-/-- The identity state is a left identity for the chiral-Heisenberg product. -/
+/-- Swapping two step-then-turn states gives the stated position and area
+coordinate differences. -/
+theorem chiralStepTurn_swap_gaps (m k gamma length₁ length₂ : ℝ)
+    (turn₁ turn₂ : ChiralPair) :
+    let state₁₂ := chiralHeisenbergMul m k gamma
+      (chiralStepTurnState turn₁ length₁) (chiralStepTurnState turn₂ length₂)
+    let state₂₁ := chiralHeisenbergMul m k gamma
+      (chiralStepTurnState turn₂ length₂) (chiralStepTurnState turn₁ length₁)
+    state₁₂.position.cosine - state₂₁.position.cosine =
+        length₁ * (1 - turn₂.cosine) - length₂ * (1 - turn₁.cosine) ∧
+      state₁₂.position.sine - state₂₁.position.sine =
+        length₂ * turn₁.sine - length₁ * turn₂.sine ∧
+      state₁₂.area - state₂₁.area =
+        gamma / 2 * length₁ * length₂ * (turn₁.sine - turn₂.sine) := by
+  simp [chiralStepTurnState, chiralHeisenbergMul, chiralIdentity,
+    chiralCompose, chiralAdd, chiralOmega] <;> ring
+
+/-- The identity state is a left identity for the chiral-Heisenberg product. -/.
 theorem chiralHeisenbergMul_identity_left (m k gamma : ℝ)
     (state : ChiralHeisenbergState) :
     chiralHeisenbergMul m k gamma chiralHeisenbergIdentity state = state := by

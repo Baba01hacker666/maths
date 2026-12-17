@@ -96,6 +96,11 @@ def chiralHeisenbergIdentity : ChiralHeisenbergState :=
 def chiralTranslationState (v : ChiralPair) : ChiralHeisenbergState :=
   ⟨chiralIdentity, v, 0⟩
 
+/-- A step-then-turn state with step length `length` along the first basis
+vector. -/
+def chiralStepTurnState (turn : ChiralPair) (length : ℝ) : ChiralHeisenbergState :=
+  ⟨turn, ⟨length, 0⟩, 0⟩
+
 /-- The inverse candidate in the chiral-Heisenberg coordinates. -/
 def chiralHeisenbergInverse (m k : ℝ) (state : ChiralHeisenbergState) :
     ChiralHeisenbergState :=
