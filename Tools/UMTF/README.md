@@ -46,11 +46,14 @@ gauges, and worked numerical cases are not established by this Lean
 formalization and should be treated as unchecked until separately derived and
 proved.
 
+## Validation
+The branch's GitHub Actions `Lean check` passed on commit `cc9b460` (run
+`49995334218`). Lean and Lake are not installed locally, so this check was run
+on GitHub Actions.
+
 ## Open bits
 - Connect `ChiralPair` directly to Mathlib's `2 × 2` matrices and formalize the
   template multiplication theorem.
 - Formalize the semidirect/Heisenberg group law and its associativity.
 - Check the spectral and discrete-arc formulas from `1.md` before formalizing
 them; the present development intentionally makes no claims about those parts.
-- Validate the files with the repository's GitHub Actions Lean workflow (Lean
-  is not installed in the local environment).
