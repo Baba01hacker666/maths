@@ -248,9 +248,14 @@ theorem chiralHeisenbergMul_inverse_left (m k gamma : ℝ)
   apply chiralHeisenbergState_ext
   · exact chiralCompose_inverse_left m k state.turn hTurn
   · ext <;> simp [chiralHeisenbergMul, chiralHeisenbergInverse,
-      chiralAdd, chiralNeg, chiralZero, chiralCompose, chiralIdentity]
-  · simp [chiralHeisenbergMul, chiralHeisenbergInverse,
-      chiralOmega, chiralNeg, chiralCompose, chiralIdentity]
+      chiralAdd, chiralNeg, chiralZero, chiralCompose, chiralIdentity] <;> ring
+  · simp only [chiralHeisenbergMul, chiralHeisenbergInverse]
+    have hArea : chiralOmega
+        (chiralNeg (chiralCompose m k (chiralInverse m state.turn) state.position))
+        (chiralCompose m k (chiralInverse m state.turn) state.position) = 0 := by
+      simp [chiralOmega, chiralNeg]
+      ring
+    rw [hArea]
     ring
 
 /-- The inverse candidate is a right inverse when the state's turn has
@@ -276,10 +281,10 @@ theorem chiralHeisenbergMul_inverse_right (m k gamma : ℝ)
       _ = state.position := chiralCompose_identity_left m k state.position
   have hPosition :
       chiralAdd state.position
-          (chiralNeg (chiralCompose m k state.turn
-            (chiralCompose m k (chiralInverse m state.turn) state.position))) =
+          (chiralCompose m k state.turn
+            (chiralNeg (chiralCompose m k (chiralInverse m state.turn) state.position))) =
         chiralZero := by
-    rw [hAct]
+    rw [chiralCompose_neg_right, hAct]
     ext <;> simp [chiralAdd, chiralNeg, chiralZero]
   have hArea :
       chiralOmega state.position
@@ -287,6 +292,7 @@ theorem chiralHeisenbergMul_inverse_right (m k gamma : ℝ)
           (chiralNeg (chiralCompose m k (chiralInverse m state.turn) state.position))) = 0 := by
     rw [chiralCompose_neg_right, hAct]
     simp [chiralOmega, chiralNeg]
+    ring
   apply chiralHeisenbergState_ext
   · exact hTurnInv
   · exact hPosition
