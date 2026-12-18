@@ -62,6 +62,7 @@ theorem quad_signs_two :
   rcases quadA_two_bounds with ⟨_, hAu⟩
   rcases quadB_two_bounds with ⟨hBl, _⟩
   rcases quadC_two_bounds with ⟨_, hCu⟩
+  have hC : 2 * quadC 2 (Real.log 2) < 0 := by linarith
   refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 /-- The discriminant of the compatibility quadratic is positive at base `2`. -/
@@ -100,59 +101,41 @@ theorem c2_seams_two :
     c2SlopeCond_two
 
 /-- The generator is positive on `(-1, 1]` at base `2`. -/
-theorem f_pos (y : ℝ) (hy : -1 < y) (hy1 : y ≤ 1) :
-    0 < tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) y :=
+theorem f_pos (y : ℝ) (hy : -1 < y) (hy1 : y ≤ 1) : 0 < f y :=
   tet6_pos_two y hy hy1
 
 /-- The argument of the lower logarithmic branch is positive on `(-2, -1]`;
 this is what makes that branch a genuine logarithm. -/
-theorem f_pos_lower (y : ℝ) (hy : -2 < y) (hy1 : y ≤ -1) :
-    0 < tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1) := by
+theorem f_pos_lower (y : ℝ) (hy : -2 < y) (hy1 : y ≤ -1) : 0 < f (y + 1) := by
   have h := f_pos (y + 1) (by linarith) (by linarith)
   exact h
 
 /-- The lower logarithmic branch has the claimed first derivative at base `2`. -/
 theorem lowerLogExt_hasDerivAt_two (y : ℝ) (hy : -2 < y) (hy1 : y ≤ -1) :
-    HasDerivAt (GlobalRegularity.lowerLogExt
-        (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2))
-      (GlobalRegularity.lowerLogExtDeriv
-        (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2) y) := by
+    HasDerivAt (GlobalRegularity.lowerLogExt f (Real.log 2))
+      (GlobalRegularity.lowerLogExtDeriv f f' (Real.log 2) y) y := by
   refine GlobalRegularity.lowerLogExt_hasDerivAt (f := f) (f' := f') (L := Real.log 2)
     (y := y) ?_ ?_ log_two_ne
   · exact tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1)
-  · intro hcontra
-    exact (ne_of_gt (f_pos_lower y hy hy1)) hcontra.symm
+  · exact fun hcontra => hcontra.ne
 
 /-- The lower logarithmic branch has the claimed second derivative at base
 `2`. -/
 theorem lowerLogExtDeriv_hasDerivAt_two (y : ℝ) (hy : -2 < y) (hy1 : y ≤ -1) :
-    HasDerivAt (GlobalRegularity.lowerLogExtDeriv
-        (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2))
-      (GlobalRegularity.lowerLogExtDeriv2
-        (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (tet6Deriv2 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2) y) := by
+    HasDerivAt (GlobalRegularity.lowerLogExtDeriv f f' (Real.log 2))
+      (GlobalRegularity.lowerLogExtDeriv2 f f' f'' (Real.log 2) y) y := by
   refine GlobalRegularity.lowerLogExtDeriv_hasDerivAt (f := f) (f' := f') (f'' := f'')
     (L := Real.log 2) (y := y) ?_ ?_ ?_ log_two_ne
   · exact tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1)
   · exact tet6Deriv_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1)
-  · intro hcontra
-    exact (ne_of_gt (f_pos_lower y hy hy1)) hcontra.symm
+  · exact fun hcontra => hcontra.ne
 
 /-- At base `2` the lower logarithmic branch joins the generator at `y = -1`:
 value, first derivative and second derivative all agree. -/
 theorem lower_seam_two :
-    GlobalRegularity.lowerLogExt (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (Real.log 2) (-1) = tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) (-1) ∧
-      GlobalRegularity.lowerLogExtDeriv (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-          (tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2) (-1) =
-        tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2)) (-1) ∧
-      GlobalRegularity.lowerLogExtDeriv2 (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-          (tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-          (tet6Deriv2 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2) (-1) =
-        tet6Deriv2 2 (Real.log 2) (physSlope 2 (Real.log 2)) (-1) := by
+    GlobalRegularity.lowerLogExt f (Real.log 2) (-1) = f (-1) ∧
+      GlobalRegularity.lowerLogExtDeriv f f' (Real.log 2) (-1) = f' (-1) ∧
+      GlobalRegularity.lowerLogExtDeriv2 f f' f'' (Real.log 2) (-1) = f'' (-1) := by
   refine ⟨?_, ?_, ?_⟩
   · exact GlobalRegularity.lower_seam_C0 (f := f) (L := Real.log 2)
       (tet6_zero 2 (Real.log 2) (physSlope 2 (Real.log 2)))
