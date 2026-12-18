@@ -117,7 +117,7 @@ theorem lowerLogExt_hasDerivAt_two (y : ℝ) (hy : -2 < y) (hy1 : y ≤ -1) :
   refine GlobalRegularity.lowerLogExt_hasDerivAt (f := f) (f' := f') (L := Real.log 2)
     (y := y) ?_ ?_ log_two_ne
   · exact tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1)
-  · exact fun hcontra => hcontra.ne
+  · exact ne_of_gt (f_pos_lower y hy hy1)
 
 /-- The lower logarithmic branch has the claimed second derivative at base
 `2`. -/
@@ -128,7 +128,7 @@ theorem lowerLogExtDeriv_hasDerivAt_two (y : ℝ) (hy : -2 < y) (hy1 : y ≤ -1)
     (L := Real.log 2) (y := y) ?_ ?_ ?_ log_two_ne
   · exact tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1)
   · exact tet6Deriv_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1)
-  · exact fun hcontra => hcontra.ne
+  · exact ne_of_gt (f_pos_lower y hy hy1)
 
 /-- At base `2` the lower logarithmic branch joins the generator at `y = -1`:
 value, first derivative and second derivative all agree. -/
