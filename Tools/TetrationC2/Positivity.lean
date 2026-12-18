@@ -38,8 +38,8 @@ lemma mul_bounds {x x0 x1 y y0 y1 : ℝ} (hx0 : x0 ≤ x) (hx1 : x ≤ x1)
     (hy0 : y0 ≤ y) (hy1 : y ≤ y1) (h0 : 0 ≤ x0) (h1 : 0 ≤ y0) :
     x0 * y0 ≤ x * y ∧ x * y ≤ x1 * y1 := by
   constructor
-  · exact mul_le_mul' hx0 hy0
-  · exact mul_le_mul' hx1 hy1
+  · exact mul_le_mul_of_nonneg' hx0 hy0 h1 h0
+  · exact mul_le_mul_of_nonneg' hx1 hy1 (by linarith [h1, hy0]) (by linarith [h0, hx0, hx1])
 
 /-- `log 2` is bracketed by `6931471803/10^10` and `6931471808/10^10`.  The
 two bounds are the decimal truncations of `Real.log_two_gt_d9` and
@@ -218,14 +218,14 @@ lemma a2_two_bounds :
   rcases slope_log_bounds with ⟨hQl, hQu⟩
   rcases slope_log2_bounds with ⟨hQ2l2, hQ2u2⟩
   rcases slope_log3_sq_bounds with ⟨hQ3l, hQ3u⟩
-  have hN2 : ((526606817 : ℝ) / 1000000000000) ≤ ((1 + 2 * (Real.log 2) ^ 3) * (physSlope 2 Real.log 2) ^ 2 - (7 + 16 * (Real.log 2) + 14 * (Real.log 2) ^ 2) * (physSlope 2 Real.log 2) + 30 * (Real.log 2)) ∧ ((1 + 2 * (Real.log 2) ^ 3) * (physSlope 2 Real.log 2) ^ 2 - (7 + 16 * (Real.log 2) + 14 * (Real.log 2) ^ 2) * (physSlope 2 Real.log 2) + 30 * (Real.log 2)) ≤ ((527527961 : ℝ) / 1000000000000) := by
+  have hN2 : ((526606817 : ℝ) / 1000000000000) ≤ ((1 + 2 * (Real.log 2) ^ 3) * (physSlope 2 (Real.log 2)) ^ 2 - (7 + 16 * (Real.log 2) + 14 * (Real.log 2) ^ 2) * (physSlope 2 (Real.log 2)) + 30 * (Real.log 2)) ∧ ((1 + 2 * (Real.log 2) ^ 3) * (physSlope 2 (Real.log 2)) ^ 2 - (7 + 16 * (Real.log 2) + 14 * (Real.log 2) ^ 2) * (physSlope 2 (Real.log 2)) + 30 * (Real.log 2)) ≤ ((527527961 : ℝ) / 1000000000000) := by
     constructor <;> linarith
   have hD2 : ((19546985749 : ℝ) / 250000000000) ≤ 2 * (1 - 2 * (Real.log 2) ^ 2) ∧
       2 * (1 - 2 * (Real.log 2) ^ 2) ≤ ((19546986443 : ℝ) / 250000000000) := by
     constructor <;> linarith
   have hD2pos : (0 : ℝ) < 2 * (1 - 2 * (Real.log 2) ^ 2) := by linarith
   have hform : a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) =
-      ((1 + 2 * (Real.log 2) ^ 3) * (physSlope 2 Real.log 2) ^ 2 - (7 + 16 * (Real.log 2) + 14 * (Real.log 2) ^ 2) * (physSlope 2 Real.log 2) + 30 * (Real.log 2)) / (2 * (1 - 2 * (Real.log 2) ^ 2)) := by
+      ((1 + 2 * (Real.log 2) ^ 3) * (physSlope 2 (Real.log 2)) ^ 2 - (7 + 16 * (Real.log 2) + 14 * (Real.log 2) ^ 2) * (physSlope 2 (Real.log 2)) + 30 * (Real.log 2)) / (2 * (1 - 2 * (Real.log 2) ^ 2)) := by
     unfold a2
     ring
   rw [hform]
@@ -251,14 +251,14 @@ lemma a5_two_bounds :
   rcases physSlope_two_bounds with ⟨hSl, hSu⟩
   rcases slope_log_bounds with ⟨hQl, hQu⟩
   rcases slope_log2_bounds with ⟨hQ2l, hQ2u⟩
-  have hN5 : ((59712797407 : ℝ) / 1000000000000) ≤ ((1 + 2 * (Real.log 2) ^ 2) * (physSlope 2 Real.log 2) + 4 * (Real.log 2) * (physSlope 2 Real.log 2) - 6 * (Real.log 2)) ∧ ((1 + 2 * (Real.log 2) ^ 2) * (physSlope 2 Real.log 2) + 4 * (Real.log 2) * (physSlope 2 Real.log 2) - 6 * (Real.log 2)) ≤ ((59712954907 : ℝ) / 1000000000000) := by
+  have hN5 : ((59712797407 : ℝ) / 1000000000000) ≤ ((1 + 2 * (Real.log 2) ^ 2) * (physSlope 2 (Real.log 2)) + 4 * (Real.log 2) * (physSlope 2 (Real.log 2)) - 6 * (Real.log 2)) ∧ ((1 + 2 * (Real.log 2) ^ 2) * (physSlope 2 (Real.log 2)) + 4 * (Real.log 2) * (physSlope 2 (Real.log 2)) - 6 * (Real.log 2)) ≤ ((59712954907 : ℝ) / 1000000000000) := by
     constructor <;> linarith
   have h4Lpos : (0 : ℝ) < 4 * Real.log 2 := by linarith
   have hLpos : (0 : ℝ) < Real.log 2 := by linarith
   have hLne : Real.log 2 ≠ 0 := ne_of_gt hLpos
   have h4Lne : (4 : ℝ) * Real.log 2 ≠ 0 := ne_of_gt h4Lpos
   have hform : a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) =
-      ((1 + 2 * (Real.log 2) ^ 2) * (physSlope 2 Real.log 2) + 4 * (Real.log 2) * (physSlope 2 Real.log 2) - 6 * (Real.log 2)) / (4 * Real.log 2) := by
+      ((1 + 2 * (Real.log 2) ^ 2) * (physSlope 2 (Real.log 2)) + 4 * (Real.log 2) * (physSlope 2 (Real.log 2)) - 6 * (Real.log 2)) / (4 * Real.log 2) := by
     unfold a5
     field_simp [hLne, h4Lne]
     ring
@@ -291,14 +291,14 @@ lemma a6_two_bounds :
       Real.log 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) ≤ ((233830501833 : ℝ) / 50000000000000) := by
     have h := mul_bounds hL0 hL1 hA2l hA2u (by norm_num) (by norm_num)
     constructor <;> linarith [h]
-  have hN6 : ((-80838378223 : ℝ) / 5000000000000) ≤ ((2 * (Real.log 2) ^ 2 - 1) * (physSlope 2 Real.log 2) + 4 * (Real.log 2) * a2 2 Real.log 2 (physSlope 2 Real.log 2)) ∧ ((2 * (Real.log 2) ^ 2 - 1) * (physSlope 2 Real.log 2) + 4 * (Real.log 2) * a2 2 Real.log 2 (physSlope 2 Real.log 2)) ≤ ((-161349466923 : ℝ) / 10000000000000) := by
+  have hN6 : ((-80838378223 : ℝ) / 5000000000000) ≤ ((2 * (Real.log 2) ^ 2 - 1) * (physSlope 2 (Real.log 2)) + 4 * (Real.log 2) * a2 2 (Real.log 2) (physSlope 2 (Real.log 2))) ∧ ((2 * (Real.log 2) ^ 2 - 1) * (physSlope 2 (Real.log 2)) + 4 * (Real.log 2) * a2 2 (Real.log 2) (physSlope 2 (Real.log 2))) ≤ ((-161349466923 : ℝ) / 10000000000000) := by
     constructor <;> linarith
   have h4Lpos : (0 : ℝ) < 4 * Real.log 2 := by linarith
   have hLpos : (0 : ℝ) < Real.log 2 := by linarith
   have hLne : Real.log 2 ≠ 0 := ne_of_gt hLpos
   have h4Lne : (4 : ℝ) * Real.log 2 ≠ 0 := ne_of_gt h4Lpos
   have hform : a6 2 (Real.log 2) (physSlope 2 (Real.log 2)) =
-      ((2 * (Real.log 2) ^ 2 - 1) * (physSlope 2 Real.log 2) + 4 * (Real.log 2) * a2 2 Real.log 2 (physSlope 2 Real.log 2)) / (4 * Real.log 2) := by
+      ((2 * (Real.log 2) ^ 2 - 1) * (physSlope 2 (Real.log 2)) + 4 * (Real.log 2) * a2 2 (Real.log 2) (physSlope 2 (Real.log 2))) / (4 * Real.log 2) := by
     unfold a6
     field_simp [hLne, h4Lne]
     ring
@@ -373,24 +373,24 @@ theorem tet6Deriv_pos_two (y : ℝ) (hy0 : -1 < y) (hy1 : y < 1) :
   rcases a4_two_bounds with ⟨hA4l, hA4u⟩
   rcases a5_two_bounds with ⟨hA5l, hA5u⟩
   rcases a6_two_bounds with ⟨hA6l, hA6u⟩
-  have hB0 : (0 : ℝ) < (physSlope 2 Real.log 2 - 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) + 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) - 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) + 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) - 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) := by linarith
-  have hB1 : (0 : ℝ) < (physSlope 2 Real.log 2 - ((3 : ℝ) / 5) * 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) - ((3 : ℝ) / 5) * 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) + 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) := by linarith
-  have hB2 : (0 : ℝ) < (physSlope 2 Real.log 2 - ((1 : ℝ) / 5) * 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) - ((1 : ℝ) / 5) * 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) - 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) := by linarith
-  have hB3 : (0 : ℝ) < (physSlope 2 Real.log 2 + ((1 : ℝ) / 5) * 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) - ((1 : ℝ) / 5) * 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) - ((1 : ℝ) / 5) * 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) + 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) := by linarith
-  have hB4 : (0 : ℝ) < (physSlope 2 Real.log 2 + ((3 : ℝ) / 5) * 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) - ((1 : ℝ) / 5) * 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) - ((3 : ℝ) / 5) * 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) - 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) := by linarith
-  have hB5 : (0 : ℝ) < (physSlope 2 Real.log 2 + 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) + 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) + 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) + 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) + 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) := by linarith
+  have hB0 : (0 : ℝ) < (physSlope 2 (Real.log 2) - 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) - 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) - 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) := by linarith
+  have hB1 : (0 : ℝ) < (physSlope 2 (Real.log 2) - ((3 : ℝ) / 5) * 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((3 : ℝ) / 5) * 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) := by linarith
+  have hB2 : (0 : ℝ) < (physSlope 2 (Real.log 2) - ((1 : ℝ) / 5) * 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((1 : ℝ) / 5) * 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) - 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) := by linarith
+  have hB3 : (0 : ℝ) < (physSlope 2 (Real.log 2) + ((1 : ℝ) / 5) * 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((1 : ℝ) / 5) * 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((1 : ℝ) / 5) * 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) := by linarith
+  have hB4 : (0 : ℝ) < (physSlope 2 (Real.log 2) + ((3 : ℝ) / 5) * 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((1 : ℝ) / 5) * 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((3 : ℝ) / 5) * 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) - 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) := by linarith
+  have hB5 : (0 : ℝ) < (physSlope 2 (Real.log 2) + 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) := by linarith
   have hyA : (0 : ℝ) < y + 1 := by linarith
   have hyB : (0 : ℝ) < 1 - y := by linarith
-  have t0 : (0 : ℝ) < (physSlope 2 Real.log 2 - 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) + 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) - 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) + 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) - 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) * (1 - y) ^ 5 := mul_pos hB0 (pow_pos hyB 5)
-  have t1 : (0 : ℝ) < 5 * (physSlope 2 Real.log 2 - ((3 : ℝ) / 5) * 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) - ((3 : ℝ) / 5) * 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) + 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) * (y + 1) * (1 - y) ^ 4 :=
+  have t0 : (0 : ℝ) < (physSlope 2 (Real.log 2) - 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) - 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) - 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) * (1 - y) ^ 5 := mul_pos hB0 (pow_pos hyB 5)
+  have t1 : (0 : ℝ) < 5 * (physSlope 2 (Real.log 2) - ((3 : ℝ) / 5) * 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((3 : ℝ) / 5) * 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) * (y + 1) * (1 - y) ^ 4 :=
     mul_pos (mul_pos (mul_pos (by norm_num) hB1) hyA) (pow_pos hyB 4)
-  have t2 : (0 : ℝ) < 10 * (physSlope 2 Real.log 2 - ((1 : ℝ) / 5) * 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) - ((1 : ℝ) / 5) * 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) - 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) * (y + 1) ^ 2 * (1 - y) ^ 3 :=
+  have t2 : (0 : ℝ) < 10 * (physSlope 2 (Real.log 2) - ((1 : ℝ) / 5) * 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((1 : ℝ) / 5) * 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) - 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) * (y + 1) ^ 2 * (1 - y) ^ 3 :=
     mul_pos (mul_pos (mul_pos (by norm_num) hB2) (pow_pos hyA 2)) (pow_pos hyB 3)
-  have t3 : (0 : ℝ) < 10 * (physSlope 2 Real.log 2 + ((1 : ℝ) / 5) * 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) - ((1 : ℝ) / 5) * 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) - ((1 : ℝ) / 5) * 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) + 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) * (y + 1) ^ 3 * (1 - y) ^ 2 :=
+  have t3 : (0 : ℝ) < 10 * (physSlope 2 (Real.log 2) + ((1 : ℝ) / 5) * 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((1 : ℝ) / 5) * 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((1 : ℝ) / 5) * 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) * (y + 1) ^ 3 * (1 - y) ^ 2 :=
     mul_pos (mul_pos (mul_pos (by norm_num) hB3) (pow_pos hyA 3)) (pow_pos hyB 2)
-  have t4 : (0 : ℝ) < 5 * (physSlope 2 Real.log 2 + ((3 : ℝ) / 5) * 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) + ((1 : ℝ) / 5) * 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) - ((1 : ℝ) / 5) * 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) - ((3 : ℝ) / 5) * 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) - 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) * (y + 1) ^ 4 * (1 - y) :=
+  have t4 : (0 : ℝ) < 5 * (physSlope 2 (Real.log 2) + ((3 : ℝ) / 5) * 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) + ((1 : ℝ) / 5) * 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((1 : ℝ) / 5) * 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) - ((3 : ℝ) / 5) * 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) - 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) * (y + 1) ^ 4 * (1 - y) :=
     mul_pos (mul_pos (mul_pos (by norm_num) hB4) (pow_pos hyA 4)) hyB
-  have t5 : (0 : ℝ) < (physSlope 2 Real.log 2 + 2 * a2 2 Real.log 2 (physSlope 2 Real.log 2) + 3 * a3 2 Real.log 2 (physSlope 2 Real.log 2) + 4 * a4 2 Real.log 2 (physSlope 2 Real.log 2) + 5 * a5 2 Real.log 2 (physSlope 2 Real.log 2) + 6 * a6 2 Real.log 2 (physSlope 2 Real.log 2)) * (y + 1) ^ 5 := mul_pos hB5 (pow_pos hyA 5)
+  have t5 : (0 : ℝ) < (physSlope 2 (Real.log 2) + 2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 4 * a4 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 5 * a5 2 (Real.log 2) (physSlope 2 (Real.log 2)) + 6 * a6 2 (Real.log 2) (physSlope 2 (Real.log 2))) * (y + 1) ^ 5 := mul_pos hB5 (pow_pos hyA 5)
   have hrec := bernstein5 (physSlope 2 (Real.log 2))
     (2 * a2 2 (Real.log 2) (physSlope 2 (Real.log 2)))
     (3 * a3 2 (Real.log 2) (physSlope 2 (Real.log 2)))
