@@ -502,7 +502,6 @@ theorem chiralTriangle_sine_law_holonomy_quotient (m k gamma a b c : ℝ)
   rw [chiralTriangle_translation_area_formula m k gamma a b c
     first second third hClosure]
   field_simp [hgamma, ha, hb, hc]
-  ring
 
 /-- The commutator of two pure translations has zero displacement and central
 coordinate `gamma * omega(left, right)`. -/
