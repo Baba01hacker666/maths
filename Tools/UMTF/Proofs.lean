@@ -182,6 +182,46 @@ theorem chiralTriangle_sine_law_cross_multiplied (m k a b c : ℝ)
   simpa only [chiralRelativeSine_eq_omega] using
     chiralTriangle_scaled_area_relations a b c first second third hClosure
 
+/-- When all side lengths are nonzero, the cross-multiplied signed sine law
+can be written as equality of side-normalized relative sines. -/
+theorem chiralTriangle_sine_law_ratios (m k a b c : ℝ)
+    (first second third : ChiralPair)
+    (hFirst : IsChiralUnit m k first) (hSecond : IsChiralUnit m k second)
+    (hThird : IsChiralUnit m k third)
+    (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+    (hClosure :
+      chiralAdd (chiralAdd (chiralScale a first) (chiralScale b second))
+        (chiralScale c third) = chiralZero) :
+    chiralRelativeSine m k first second / c =
+        chiralRelativeSine m k second third / a ∧
+      chiralRelativeSine m k second third / a =
+        chiralRelativeSine m k third first / b := by
+  have hCross := chiralTriangle_sine_law_cross_multiplied m k a b c
+    first second third hFirst hSecond hThird hClosure
+  have h₁ : b * (a * chiralRelativeSine m k first second) =
+      b * (c * chiralRelativeSine m k second third) := by
+    calc
+      b * (a * chiralRelativeSine m k first second) =
+          a * b * chiralRelativeSine m k first second := by ring
+      _ = b * c * chiralRelativeSine m k second third := hCross.1
+      _ = b * (c * chiralRelativeSine m k second third) := by ring
+  have h₂ : c * (b * chiralRelativeSine m k second third) =
+      c * (a * chiralRelativeSine m k third first) := by
+    calc
+      c * (b * chiralRelativeSine m k second third) =
+          b * c * chiralRelativeSine m k second third := by ring
+      _ = c * a * chiralRelativeSine m k third first := hCross.2
+      _ = c * (a * chiralRelativeSine m k third first) := by ring
+  have hRatio₁ : a * chiralRelativeSine m k first second =
+      c * chiralRelativeSine m k second third := mul_left_cancel₀ hb h₁
+  have hRatio₂ : b * chiralRelativeSine m k second third =
+      a * chiralRelativeSine m k third first := mul_left_cancel₀ hc h₂
+  constructor
+  · field_simp [ha, hc]
+    nlinarith [hRatio₁]
+  · field_simp [ha, hb]
+    nlinarith [hRatio₂]
+
 /-- Composing on the left with the identity pair does not change a pair. -/
 theorem chiralCompose_identity_left (m k : ℝ) (p : ChiralPair) :
     chiralCompose m k chiralIdentity p = p := by

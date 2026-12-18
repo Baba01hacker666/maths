@@ -9,7 +9,11 @@ The main theorem `chiralForm_compose` states that for every `m`, `k`, and
 chiral pairs `left` and `right`, the quadratic form of their composition is
 the product of their quadratic forms. In particular, composition preserves
 value `1` when both inputs are determinant-one pairs. The same coordinate law
-is also proved associative and has `(1, 0)` as identity.
+is also proved associative and has `(1, 0)` as identity. For two unit
+chiral directions, a polarized-form identity gives the law of cosines with the
+centered cosine of their relative chiral turn. For a closed triangle of scaled
+unit directions, Lean also proves the cross-multiplied signed sine law, which
+avoids division by side lengths.
 
 For parameters `m` and `k`, a chiral pair `(c, s)` has quadratic form
 
@@ -36,7 +40,9 @@ and a signed central-area coordinate. Its product has an unconditional
 identity law, conditional left and right inverse laws, and conditional
 associativity when the first state's turn has `Q = 1`. For pure translations,
 the commutator returns to zero displacement and leaves central coordinate
-`gamma * omega(left, right)`. For the step-then-turn states
+`gamma * omega(left, right)`. A closed three-step translation loop has zero
+position and central coordinate `gamma/2 * omega(first, second)`, i.e. gamma
+times its signed coordinate area. For the step-then-turn states
 `(turnᵢ, (lengthᵢ, 0), 0)`, the difference between the two multiplication
 orders is also proved coordinatewise for both position and central area.
 
@@ -79,14 +85,16 @@ inequalities.
 
 ## Lean files and key results
 
-- `Defs.lean`: chiral pairs, their quadratic form and product, the explicit
-  `2 × 2` chiral matrix, chiral-Heisenberg states and product, Randers cost and
-  tropical gauge definitions, and example data.
+- `Defs.lean`: chiral pairs, their quadratic and polarized forms, scaling and
+  product, the explicit `2 × 2` chiral matrix, chiral-Heisenberg states and
+  product, Randers cost and tropical gauge definitions, and example data.
 - `Proofs.lean`: algebraic laws, conditional chiral-Heisenberg laws, and the
   example proofs.
 - Core results: `chiralForm_compose`, `chiralMatrix_compose`,
-  `chiralMatrix_det_eq_form`, `generatorPair_isUnit`, `generatorIterates_areUnits`,
-  `chiralTranslation_commutator`, `chiralStepTurn_swap_gaps`,
+  `chiralMatrix_det_eq_form`, `chiralLawOfCosines`, `generatorPair_isUnit`,
+  `generatorIterates_areUnits`,
+  `chiralTranslation_commutator`, `chiralTranslation_triangle_holonomy`,
+  `chiralStepTurn_swap_gaps`, `chiralTriangle_sine_law_cross_multiplied`,
   `chiralHeisenbergMul_inverse_left`,
   `chiralHeisenbergMul_inverse_right`, and `chiralHeisenbergMul_assoc`.
 - Pell results: `Examples.tilted_integer_solution_iff_pell_orbit`,
@@ -104,24 +112,27 @@ Import `Tools.UMTF.Proofs` to use the theorems.
 ## Conjectures / unchecked proposal claims
 
 The formalization does **not** establish the proposal's general continuous
-spectral formulas or continuous matrix powers; triangle holonomy and signed
-sine laws; arbitrary closed forms for discrete arcs or the quarter-disk
-balance; Randers wind-limit positivity/bounds; or the general Carnot
-homogeneity and triangle inequality for the tropical gauges. It does prove the
-pure-translation commutator and the stated step-then-turn swap gaps, but those
-results do not establish the remaining triangle or path claims. The specific
-examples listed above are proved, but should not be generalized beyond their
-stated hypotheses.
+spectral formulas or continuous matrix powers; the ratio form of the signed
+sine law with its explicit holonomy quotient or all angle-labeled
+triangle-holonomy claims; arbitrary closed forms for discrete arcs or the
+quarter-disk balance; Randers wind-limit positivity/bounds; or the general
+Carnot homogeneity and triangle inequality for the tropical gauges. It does
+prove the law of cosines for unit pair-coordinate directions, a division-free
+cross-multiplied signed sine law, pure-translation commutator and closed-triangle
+holonomy, and the stated step-then-turn swap gaps. These do not establish the
+remaining angle-parameterized triangle or path claims. The specific examples
+listed above are proved, but should not be generalized beyond their stated
+hypotheses.
 
 ## Validation
 
-GitHub Actions `Lean check` passed on commit `94ee644` (run `50021950094`).
+GitHub Actions `Lean check` passed on commit `f398cbf` (run `50026912853`).
 Lean and Lake are not available locally in this checkout; use push-triggered
 GitHub CI for Lean validation.
 
 ## Next steps
 
 - Review and formalize meaningful integer and continuous spectral formulas.
-- Then address the remaining triangle holonomy, curved-arc, Randers-bound, and tropical
-  gauge claims one at a time, checking each statement against `1.md` before
-  documenting it as proved.
+- Add the nonzero-length ratio/holonomy corollary, then address the curved-arc,
+  Randers-bound, and tropical-gauge claims one at a time, checking each
+  statement against `1.md` before documenting it as proved.
