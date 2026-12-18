@@ -15,9 +15,12 @@ centered cosine of their relative chiral turn. For a closed triangle of scaled
 unit directions, Lean proves both the cross-multiplied signed sine law and its
 ratio form under nonzero side-length hypotheses. With nonzero coupling, the
 ratio is also identified with the explicit area coordinate of the corresponding
-three-translation path. These are pair-coordinate results: the formalization
-does not yet connect the directions to `M(θ)e₁` or establish the other
-angle-parameterized triangle claims in `1.md`.
+three-translation path. Natural iterates of the normalized generator are
+proved to equal the first columns of the associated natural matrix powers, and
+the area-quotient theorem has a corollary for triangles built from those
+iterates. This covers nonnegative integer indices only; negative integer and
+continuous real powers and the other angle-parameterized triangle claims in
+`1.md` remain open.
 
 For parameters `m` and `k`, a chiral pair `(c, s)` has quadratic form
 
@@ -90,19 +93,25 @@ inequalities.
 ## Lean files and key results
 
 - `Defs.lean`: chiral pairs, their quadratic and polarized forms, scaling and
-  product, the explicit `2 × 2` chiral matrix, chiral-Heisenberg states,
-  `chiralTranslationTrianglePath`, Randers cost and tropical gauge definitions,
-  and example data.
+  product, the explicit `2 × 2` chiral matrix and its first-column projection,
+  chiral-Heisenberg states, `chiralTranslationTrianglePath`, the discrete
+  `chiralGeneratorIterate`, Randers cost and tropical gauge definitions, and
+  example data.
 - `Proofs.lean`: algebraic laws, conditional chiral-Heisenberg laws, and the
   example proofs.
 - Core results: `chiralForm_compose`, `chiralMatrix_compose`,
-  `chiralMatrix_det_eq_form`, `chiralLawOfCosines`, `generatorPair_isUnit`,
-  `generatorIterates_areUnits`,
+  `chiralMatrix_det_eq_form`, `chiralMatrix_firstColumn`,
+  `chiralMatrix_nStep_eq_pow`,
+  `chiralGeneratorIterate_firstColumn`, `chiralLawOfCosines`,
+  `generatorPair_isUnit`, `generatorIterates_areUnits`,
+  `chiralGeneratorIterate_isUnit`,
   `chiralTranslation_commutator`, `chiralTranslation_triangle_holonomy`,
   `chiralTriangle_translation_area_formula`,
   `chiralTriangle_sine_law_cross_multiplied`,
   `chiralTriangle_sine_law_ratios`,
-  `chiralTriangle_sine_law_holonomy_quotient`, `chiralStepTurn_swap_gaps`,
+  `chiralTriangle_sine_law_holonomy_quotient`,
+  `chiralGeneratorTriangle_sine_law_holonomy_quotient`,
+  `chiralStepTurn_swap_gaps`,
   `chiralHeisenbergMul_inverse_left`,
   `chiralHeisenbergMul_inverse_right`, and `chiralHeisenbergMul_assoc`.
 - Pell results: `Examples.tilted_integer_solution_iff_pell_orbit`,
@@ -120,28 +129,31 @@ Import `Tools.UMTF.Proofs` to use the theorems.
 ## Conjectures / unchecked proposal claims
 
 The formalization does **not** establish the proposal's general continuous
-spectral formulas or continuous matrix powers; the angle-parameterized triangle
-theorem (including the bridge from `M(θ)e₁` to the pair-coordinate hypotheses,
-and the half-period/interior-angle identities) or other angle-labeled
-triangle-holonomy claims; arbitrary closed forms for discrete arcs or the
-quarter-disk balance; Randers wind-limit positivity/bounds; or the general
-Carnot homogeneity and triangle inequality for the tropical gauges. It does
-prove the sine-law area quotient for a closed triangle of scaled chiral-unit
-pair coordinates and its explicit pure-translation path area. This algebraic
-result does not by itself formalize the proposal's angle-parameterized theorem
-or other angle-dependent claims. The specific examples listed above are proved,
-but should not be generalized beyond their stated hypotheses.
+spectral formulas or continuous real matrix powers, negative integer powers, or
+the remaining angle-parameterized triangle claims (including the half-period
+and interior-angle identities or other angle-labeled holonomy results). The
+natural-power bridge covers only nonnegative generator indices. Arbitrary
+closed forms for discrete arcs, the quarter-disk balance, Randers wind-limit
+positivity/bounds, and the general Carnot homogeneity and triangle inequality
+for the tropical gauges also remain open. The signed-sine area quotient is
+proved for closed triangles of scaled chiral-unit pair coordinates, including
+a specialization to nonnegative natural iterates of one normalized generator.
+These results do not establish the remaining angle-dependent claims. The
+specific examples listed above are proved, but should not be generalized beyond
+their stated hypotheses.
 
 ## Validation
 
-GitHub Actions `Lean check` passed on commit `b5466cb` (run `50332987187`).
+GitHub Actions `Lean check` passed on commit `a8c7ceb` (run `50335484923`).
 Lean and Lake are not available locally in this checkout; use push-triggered
 GitHub CI for Lean validation.
 
 ## Next steps
 
 - Review and formalize meaningful integer and continuous spectral formulas.
-- Connect the pair-coordinate theorem to the proposal's `M(θ)e₁`
-  parameterization, and formalize only the angle claims justified by that bridge.
-- Then address the curved-arc, Randers-bound, and tropical-gauge claims one at a
-  time, checking each statement against `1.md` before documenting it as proved.
+- Extend the matrix-power bridge from nonnegative natural indices to negative
+  integer exponents; then assess whether continuous real powers can be handled
+  without importing unproved spectral assumptions.
+- Keep the half-period/interior-angle claims open until their real-angle model
+  is formalized. Then address curved arcs, Randers bounds, and tropical gauges
+  one at a time, checking each statement against `1.md`.

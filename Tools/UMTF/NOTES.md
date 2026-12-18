@@ -4,9 +4,9 @@
 
 1. Review the spectral formulas and identify which are meaningful for integer,
    rational, or arbitrary real exponents before choosing formal statements.
-2. Bridge the pair-coordinate area-quotient theorem to the proposal's
-   `M(θ)e₁` parameterization; keep the half-period and interior-angle claims
-   open until that angle model is formalized.
+2. Extend the matrix-power bridge from nonnegative natural indices to negative
+   integer exponents, then assess real powers separately. Keep the half-period
+   and interior-angle claims open until the continuous angle model is formalized.
 3. Formalize the Randers wind-limit and only then attempt general cost or
    tropical-gauge inequalities. The current gauge results are example-specific.
 4. Keep `README.md` and the UMTF row in `STATUS.md` synchronized with CI.
@@ -48,21 +48,27 @@
   chiral-unit pair directions and identified the signed-sine ratio with its
   explicit Heisenberg-area quotient when `gamma` and all side lengths are
   nonzero. GitHub Actions passed at `b5466cb` (run `50332987187`).
+- 2026-12-17: Identified each natural iterate of the normalized generator with
+  the first column of its matrix power, and specialized the area-quotient sine
+  law to triangles formed from such iterates. This covers nonnegative integer
+  indices only; negative and real powers remain open. GitHub Actions passed at
+  `a8c7ceb` (run `50335484923`).
 
 ## Current scope and limits
 
 The current proofs establish selected finite algebraic statements and the exact
 examples summarized in `README.md`, plus pure-translation commutator, closed
-three-step translation holonomy, step-then-turn swap gaps, the law of cosines
-for unit pair-coordinate directions, and cross-multiplied and ratio forms of
-the signed sine law. The area quotient is proved for a closed triangle of
-scaled chiral-unit pair coordinates when the coupling and side lengths are
-nonzero. This does not yet formalize the proposal's `M(θ)e₁` angle
-parameterization, half-period/interior-angle identities, or other
-angle-parameterized triangle claims. Continuous matrix powers, general spectral
-formulas, arbitrary discrete-arc formulas, the quarter-disk balance, Randers
-wind bounds, and general tropical-gauge inequalities also remain open. Do not
-state them as theorems unless they are separately checked and CI-validated.
+three-step translation holonomy, step-then-turn swap gaps, the law of cosines,
+and cross-multiplied, ratio, and area-quotient forms of the signed sine law.
+The area quotient applies to closed triangles of scaled chiral-unit pair
+coordinates, with a specialization to nonnegative natural iterates of a
+normalized generator. Those iterates are proved to be first columns of the
+corresponding matrix powers. Negative integer and continuous real powers,
+half-period/interior-angle identities, and the remaining angle-parameterized
+triangle claims are still open. General spectral formulas, arbitrary
+discrete-arc formulas, the quarter-disk balance, Randers wind bounds, and
+general tropical-gauge inequalities also remain open. Do not state them as
+theorems unless they are separately checked and CI-validated.
 
 ## Dead ends and validation notes
 
