@@ -38,7 +38,7 @@ lemma mul_bounds {x x0 x1 y y0 y1 : ℝ} (hx0 : x0 ≤ x) (hx1 : x ≤ x1)
     (hy0 : y0 ≤ y) (hy1 : y ≤ y1) (h0 : 0 ≤ x0) (h1 : 0 ≤ y0) :
     x0 * y0 ≤ x * y ∧ x * y ≤ x1 * y1 := by
   constructor
-  · exact mul_le_mul_of_nonneg' hx0 hy0 h1 h0
+  · exact mul_le_mul_of_nonneg' hx0 hy0 h1 (by linarith [h0, hx0])
   · exact mul_le_mul_of_nonneg' hx1 hy1 (by linarith [h1, hy0]) (by linarith [h0, hx0, hx1])
 
 /-- `log 2` is bracketed by `6931471803/10^10` and `6931471808/10^10`.  The
@@ -406,33 +406,30 @@ theorem tet6Deriv_pos_two (y : ℝ) (hy0 : -1 < y) (hy1 : y < 1) :
 base `2`. -/
 theorem tet6_pos_two (y : ℝ) (hy : -1 < y) (hy1 : y ≤ 1) :
     0 < tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) y := by
-  rcases le_lt_or_eq_of_le hy1 with hlt | heq
-  · have hder : ∀ x ∈ Set.Ioo (-1 : ℝ) 1,
-        0 < deriv (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2))) x := by
-      intro x hx
-      have h1 := tet6Deriv_pos_two x hx.1 hx.2
-      have h2 := tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) x
-      rw [← h2.deriv] at h1
-      exact h1
-    have hcont : ContinuousOn (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (Set.Icc (-1) 1) := by
-      intro x hx
-      exact (tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) x).continuousAt
-        |>.continuousWithinAt
-    have hmono : StrictMonoOn (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (Set.Icc (-1) 1) := by
-      refine strictMonoOn_of_deriv_pos (convex_Icc _ _) hcont ?_
-      intro x hx
-      rw [interior_Icc] at hx
-      exact hder x hx
-    have hlt : tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) (-1)
-        < tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) y :=
-      hmono (show (-1 : ℝ) ∈ Set.Icc (-1) 1 by norm_num)
-        (show y ∈ Set.Icc (-1) 1 by constructor <;> linarith) (by linarith)
-    rw [tet6_neg_one] at hlt
-    linarith
-  · rw [heq, tet6_one]
-    norm_num
+  have hder : ∀ x ∈ Set.Ioo (-1 : ℝ) 1,
+      0 < deriv (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2))) x := by
+    intro x hx
+    have h1 := tet6Deriv_pos_two x hx.1 hx.2
+    have h2 := tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) x
+    rw [← h2.deriv] at h1
+    exact h1
+  have hcont : ContinuousOn (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
+      (Set.Icc (-1) 1) := by
+    intro x hx
+    exact (tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) x).continuousAt
+      |>.continuousWithinAt
+  have hmono : StrictMonoOn (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
+      (Set.Icc (-1) 1) := by
+    refine strictMonoOn_of_deriv_pos (convex_Icc _ _) hcont ?_
+    intro x hx
+    rw [interior_Icc] at hx
+    exact hder x hx
+  have hlt : tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) (-1)
+      < tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) y :=
+    hmono (show (-1 : ℝ) ∈ Set.Icc (-1) 1 by norm_num)
+      (show y ∈ Set.Icc (-1) 1 by constructor <;> linarith) (by linarith)
+  rw [tet6_neg_one] at hlt
+  linarith
 
 end BaseTwoPositivity
 
