@@ -222,32 +222,6 @@ theorem chiralTriangle_sine_law_ratios (m k a b c : ℝ)
   · field_simp [ha, hb]
     nlinarith [hRatio₂]
 
-/-- The signed sine ratios of a closed triangle also equal its explicit
-Heisenberg-area quotient when the coupling and side lengths are nonzero. -/
-theorem chiralTriangle_sine_law_holonomy_quotient (m k gamma a b c : ℝ)
-    (first second third : ChiralPair)
-    (hFirst : IsChiralUnit m k first) (hSecond : IsChiralUnit m k second)
-    (hThird : IsChiralUnit m k third)
-    (hgamma : gamma ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
-    (hClosure :
-      chiralAdd (chiralAdd (chiralScale a first) (chiralScale b second))
-        (chiralScale c third) = chiralZero) :
-    chiralRelativeSine m k first second / c =
-        chiralRelativeSine m k second third / a ∧
-      chiralRelativeSine m k second third / a =
-        chiralRelativeSine m k third first / b ∧
-      chiralRelativeSine m k first second / c =
-        2 * (chiralTranslationTrianglePath m k gamma
-          (chiralScale a first) (chiralScale b second)
-          (chiralScale c third)).area / (gamma * a * b * c) := by
-  have hRatios := chiralTriangle_sine_law_ratios m k a b c
-    first second third hFirst hSecond hThird ha hb hc hClosure
-  refine ⟨hRatios.1, hRatios.2, ?_⟩
-  rw [chiralTriangle_translation_area_formula m k gamma a b c
-    first second third hClosure]
-  field_simp [hgamma, ha, hb, hc]
-  ring
-
 /-- Composing on the left with the identity pair does not change a pair. -/
 theorem chiralCompose_identity_left (m k : ℝ) (p : ChiralPair) :
     chiralCompose m k chiralIdentity p = p := by
@@ -502,6 +476,32 @@ theorem chiralTriangle_translation_area_formula (m k gamma a b c : ℝ)
   change gamma / 2 * chiralOmega (chiralScale a first) (chiralScale b second) =
     gamma / 2 * a * b * chiralRelativeSine m k first second
   rw [chiralOmega_scale, chiralRelativeSine_eq_omega]
+  ring
+
+/-- The signed sine ratios of a closed triangle also equal its explicit
+Heisenberg-area quotient when the coupling and side lengths are nonzero. -/
+theorem chiralTriangle_sine_law_holonomy_quotient (m k gamma a b c : ℝ)
+    (first second third : ChiralPair)
+    (hFirst : IsChiralUnit m k first) (hSecond : IsChiralUnit m k second)
+    (hThird : IsChiralUnit m k third)
+    (hgamma : gamma ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+    (hClosure :
+      chiralAdd (chiralAdd (chiralScale a first) (chiralScale b second))
+        (chiralScale c third) = chiralZero) :
+    chiralRelativeSine m k first second / c =
+        chiralRelativeSine m k second third / a ∧
+      chiralRelativeSine m k second third / a =
+        chiralRelativeSine m k third first / b ∧
+      chiralRelativeSine m k first second / c =
+        2 * (chiralTranslationTrianglePath m k gamma
+          (chiralScale a first) (chiralScale b second)
+          (chiralScale c third)).area / (gamma * a * b * c) := by
+  have hRatios := chiralTriangle_sine_law_ratios m k a b c
+    first second third hFirst hSecond hThird ha hb hc hClosure
+  refine ⟨hRatios.1, hRatios.2, ?_⟩
+  rw [chiralTriangle_translation_area_formula m k gamma a b c
+    first second third hClosure]
+  field_simp [hgamma, ha, hb, hc]
   ring
 
 /-- The commutator of two pure translations has zero displacement and central
