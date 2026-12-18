@@ -227,8 +227,30 @@ noncomputable def tetGlobal (f : ℝ → ℝ) (L y : ℝ) : ℝ :=
   else if y ≤ 1 then
     f y
   else
-    let n : ℕ := Int.toNat ⌊y⌋
+    let n : ℕ := Nat.floor y
     tetShift f L n (y - (n : ℝ))
+
+/-- First derivative of the global piecewise extension: the lower branch
+derivative on `(-2, -1)`, the generator derivative on `[-1, 1]`, and the
+derivative of the tower piece above `1`. -/
+noncomputable def tetGlobalDeriv (f f' : ℝ → ℝ) (L y : ℝ) : ℝ :=
+  if y < -1 then
+    lowerLogExtDeriv f f' L y
+  else if y ≤ 1 then
+    f' y
+  else
+    let n : ℕ := Nat.floor y
+    tetShiftDeriv f f' L n (y - (n : ℝ))
+
+/-- Second derivative of the global piecewise extension. -/
+noncomputable def tetGlobalDeriv2 (f f' f'' : ℝ → ℝ) (L y : ℝ) : ℝ :=
+  if y < -1 then
+    lowerLogExtDeriv2 f f' f'' L y
+  else if y ≤ 1 then
+    f'' y
+  else
+    let n : ℕ := Nat.floor y
+    tetShiftDeriv2 f f' f'' L n (y - (n : ℝ))
 
 end GlobalRegularity
 
