@@ -110,6 +110,14 @@ def chiralHeisenbergIdentity : ChiralHeisenbergState :=
 def chiralTranslationState (v : ChiralPair) : ChiralHeisenbergState :=
   ⟨chiralIdentity, v, 0⟩
 
+/-- The state obtained by traversing three pure translation edges in order. -/
+noncomputable def chiralTranslationTrianglePath (m k gamma : ℝ)
+    (first second third : ChiralPair) : ChiralHeisenbergState :=
+  chiralHeisenbergMul m k gamma
+    (chiralHeisenbergMul m k gamma
+      (chiralTranslationState first) (chiralTranslationState second))
+    (chiralTranslationState third)
+
 /-- A step-then-turn state with step length `length` along the first basis
 vector. -/
 def chiralStepTurnState (turn : ChiralPair) (length : ℝ) : ChiralHeisenbergState :=
