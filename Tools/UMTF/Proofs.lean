@@ -65,6 +65,31 @@ theorem chiralMatrix_compose (m k : ℝ) (left right : ChiralPair) :
   fin_cases i <;> fin_cases j <;>
     simp [chiralMatrix, chiralCompose, Matrix.mul_apply, Fin.sum_univ_succ] <;> ring
 
+/-- The first column of the chiral matrix is its defining coordinate pair. -/
+theorem chiralMatrix_firstColumn (m k : ℝ) (p : ChiralPair) :
+    chiralMatrixFirstColumn (chiralMatrix m k p) = p := by
+  ext <;> simp [chiralMatrixFirstColumn, chiralMatrix]
+
+/-- The matrix template of an `n`-fold chiral iterate is the `n`th matrix
+power of the one-step template. -/
+theorem chiralMatrix_nStep_eq_pow (m k : ℝ) (step : ChiralPair)
+    (n : ℕ) :
+    chiralMatrix m k (nStep m k step n) =
+      (chiralMatrix m k step) ^ n := by
+  induction n with
+  | zero =>
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [nStep, chiralIdentity, chiralMatrix]
+  | succ n ih =>
+      calc
+        chiralMatrix m k (nStep m k step (n + 1)) =
+            chiralMatrix m k (chiralCompose m k (nStep m k step n) step) := rfl
+        _ = chiralMatrix m k (nStep m k step n) * chiralMatrix m k step :=
+          chiralMatrix_compose m k (nStep m k step n) step
+        _ = (chiralMatrix m k step) ^ n * chiralMatrix m k step := by rw [ih]
+        _ = (chiralMatrix m k step) ^ (n + 1) := by rw [pow_succ]
+
 /-- The determinant of the chiral matrix is its chiral quadratic form. -/
 theorem chiralMatrix_det_eq_form (m k : ℝ) (p : ChiralPair) :
     (chiralMatrix m k p).det = chiralForm m k p := by
@@ -314,6 +339,26 @@ theorem generatorIterates_areUnits (m k normalizer : ℝ)
   exact nStep_preserves_unit m k (generatorPair normalizer)
     (generatorPair_isUnit m k normalizer hScale hScale_ne) n
 
+/-- Every natural iterate of the normalized generator remains a chiral unit. -/
+theorem chiralGeneratorIterate_isUnit (m k normalizer : ℝ)
+    (hScale : normalizer ^ 2 = 1 + m + k)
+    (hScale_ne : normalizer ≠ 0) (n : ℕ) :
+    IsChiralUnit m k (chiralGeneratorIterate m k normalizer n) := by
+  simpa [chiralGeneratorIterate] using
+    generatorIterates_areUnits m k normalizer hScale hScale_ne n
+
+/-- The normalized generator's `n`th matrix power has the pair-coordinate
+iterate as its first column. -/
+theorem chiralGeneratorIterate_firstColumn (m k normalizer : ℝ)
+    (n : ℕ) :
+    chiralMatrixFirstColumn
+        ((chiralMatrix m k (generatorPair normalizer)) ^ n) =
+      chiralGeneratorIterate m k normalizer n := by
+  rw [← chiralMatrix_nStep_eq_pow m k (generatorPair normalizer) n]
+  simpa [chiralGeneratorIterate] using
+    chiralMatrix_firstColumn m k
+      (nStep m k (generatorPair normalizer) n)
+
 /-- Two chiral-Heisenberg states are equal when their turn, position, and area
 coordinates are equal. -/
 @[ext]
@@ -502,6 +547,53 @@ theorem chiralTriangle_sine_law_holonomy_quotient (m k gamma a b c : ℝ)
   rw [chiralTriangle_translation_area_formula m k gamma a b c
     first second third hClosure]
   field_simp [hgamma, ha, hb, hc]
+
+/-- The signed-sine area quotient for a closed triangle whose directions are
+natural iterates of one normalized generator. This is a discrete-index
+specialization, not a continuous real-angle theorem. -/
+theorem chiralGeneratorTriangle_sine_law_holonomy_quotient
+    (m k normalizer gamma a b c : ℝ) (n₁ n₂ n₃ : ℕ)
+    (hScale : normalizer ^ 2 = 1 + m + k)
+    (hScale_ne : normalizer ≠ 0)
+    (hgamma : gamma ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+    (hClosure :
+      chiralAdd
+        (chiralAdd
+          (chiralScale a (chiralGeneratorIterate m k normalizer n₁))
+          (chiralScale b (chiralGeneratorIterate m k normalizer n₂)))
+        (chiralScale c (chiralGeneratorIterate m k normalizer n₃)) = chiralZero) :
+    chiralRelativeSine m k
+        (chiralGeneratorIterate m k normalizer n₁)
+        (chiralGeneratorIterate m k normalizer n₂) / c =
+      chiralRelativeSine m k
+        (chiralGeneratorIterate m k normalizer n₂)
+        (chiralGeneratorIterate m k normalizer n₃) / a ∧
+    chiralRelativeSine m k
+        (chiralGeneratorIterate m k normalizer n₂)
+        (chiralGeneratorIterate m k normalizer n₃) / a =
+      chiralRelativeSine m k
+        (chiralGeneratorIterate m k normalizer n₃)
+        (chiralGeneratorIterate m k normalizer n₁) / b ∧
+    chiralRelativeSine m k
+        (chiralGeneratorIterate m k normalizer n₁)
+        (chiralGeneratorIterate m k normalizer n₂) / c =
+      2 * (chiralTranslationTrianglePath m k gamma
+        (chiralScale a (chiralGeneratorIterate m k normalizer n₁))
+        (chiralScale b (chiralGeneratorIterate m k normalizer n₂))
+        (chiralScale c (chiralGeneratorIterate m k normalizer n₃))).area /
+        (gamma * a * b * c) := by
+  apply chiralTriangle_sine_law_holonomy_quotient
+  · exact chiralGeneratorIterate_isUnit m k normalizer
+      hScale hScale_ne n₁
+  · exact chiralGeneratorIterate_isUnit m k normalizer
+      hScale hScale_ne n₂
+  · exact chiralGeneratorIterate_isUnit m k normalizer
+      hScale hScale_ne n₃
+  · exact hgamma
+  · exact ha
+  · exact hb
+  · exact hc
+  · exact hClosure
 
 /-- The commutator of two pure translations has zero displacement and central
 coordinate `gamma * omega(left, right)`. -/

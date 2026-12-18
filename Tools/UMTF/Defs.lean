@@ -46,6 +46,11 @@ def chiralCompose (m k : ℝ) (left right : ChiralPair) : ChiralPair :=
 def chiralMatrix (m k : ℝ) (p : ChiralPair) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![p.cosine, -k * p.sine; p.sine, p.cosine + m * p.sine]
 
+/-- The first column of a `2 × 2` matrix, represented as a chiral pair. It is
+the coordinate vector obtained by applying the matrix to the first basis vector. -/
+def chiralMatrixFirstColumn (M : Matrix (Fin 2) (Fin 2) ℝ) : ChiralPair :=
+  ⟨M 0 0, M 1 0⟩
+
 /-- The identity pair, corresponding to the identity chiral template. -/
 def chiralIdentity : ChiralPair := ⟨1, 0⟩
 
@@ -147,6 +152,13 @@ count. -/
 def nStep (m k : ℝ) (step : ChiralPair) : ℕ → ChiralPair
   | 0 => chiralIdentity
   | n + 1 => chiralCompose m k (nStep m k step n) step
+
+/-- The direction given by `n` natural iterates of the normalized generator.
+This is the pair-coordinate model for nonnegative integer powers; it does not
+introduce a continuous angle parameter. -/
+noncomputable def chiralGeneratorIterate (m k normalizer : ℝ) (n : ℕ) :
+    ChiralPair :=
+  nStep m k (generatorPair normalizer) n
 
 namespace Examples
 
