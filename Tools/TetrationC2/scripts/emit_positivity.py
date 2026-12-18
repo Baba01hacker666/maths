@@ -33,6 +33,7 @@ Usage:
 from fractions import Fraction as F
 from math import comb, isqrt
 import os
+import re
 import sys
 
 SIG = 12          # significant decimal digits kept in the outward rounding
@@ -367,7 +368,7 @@ def compute():
 
 
 # --------------------------------------------------------------- Lean emission
-LX = "Real.log 2"                        # as a function argument
+LX = "(Real.log 2)"                      # as a function argument
 LP = "(Real.log 2)"                      # inside an expression
 SX = f"physSlope 2 {LX}"                # as a function argument
 
@@ -419,8 +420,8 @@ lemma mul_bounds {x x0 x1 y y0 y1 : ℝ} (hx0 : x0 ≤ x) (hx1 : x ≤ x1)
     (hy0 : y0 ≤ y) (hy1 : y ≤ y1) (h0 : 0 ≤ x0) (h1 : 0 ≤ y0) :
     x0 * y0 ≤ x * y ∧ x * y ≤ x1 * y1 := by
   constructor
-  · exact mul_le_mul' hx0 hy0
-  · exact mul_le_mul' hx1 hy1
+  · exact mul_le_mul_of_nonneg' hx0 hy0 h1 h0
+  · exact mul_le_mul_of_nonneg' hx1 hy1 (by linarith [h1, hy0]) (by linarith [h0, hx0, hx1])
 
 /-- `log 2` is bracketed by `6931471803/10^10` and `6931471808/10^10`.  The
 two bounds are the decimal truncations of `Real.log_two_gt_d9` and
@@ -857,6 +858,11 @@ def emit(c):
     for k, v in subs.items():
         text = text.replace(f"@@{k}@@", v)
     assert "@@" not in text, text[text.index("@@") - 200:text.index("@@") + 200]
+    # `Real.log 2` must never appear unparenthesised as the argument of a
+    # function: `physSlope 2 Real.log 2` would elaborate as
+    # `physSlope 2 (Real.log) 2`.
+    bad = re.search(r"\w+ Real\.log 2", text)
+    assert bad is None, f"unparenthesised `Real.log 2` near {text[bad.start() - 60:bad.end() + 20]}"
     return text
 
 
