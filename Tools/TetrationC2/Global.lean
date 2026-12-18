@@ -84,7 +84,7 @@ theorem tetShift_continuous {f : ℝ → ℝ} {L : ℝ} (hf : Continuous f) (n :
         funext y
         exact tetShift_succ f L n y
       rw [heq]
-      exact continuous_exp.comp (continuous_const.mul ih)
+      exact Real.continuous_exp.comp (continuous_const.mul ih)
 
 /-- The generic tower shift of the first derivative is continuous when the seed
 and its first derivative are. -/
@@ -103,7 +103,7 @@ theorem tetShiftDeriv_continuous {f f' : ℝ → ℝ} {L : ℝ}
         exact tetShiftDeriv_succ f f' L n y
       rw [heq]
       have hshift : Continuous (tetShift f L n) := tetShift_continuous hf n
-      exact (continuous_exp.comp (continuous_const.mul hshift)).mul
+      exact (Real.continuous_exp.comp (continuous_const.mul hshift)).mul
         (continuous_const.mul ih)
 
 /-- The generic tower shift of the second derivative is continuous when the
@@ -129,7 +129,7 @@ theorem tetShiftDeriv2_continuous {f f' f'' : ℝ → ℝ} {L : ℝ}
       have hshift : Continuous (tetShift f L n) := tetShift_continuous hf n
       have hderiv : Continuous (tetShiftDeriv f f' L n) := tetShiftDeriv_continuous hf hf' n
       have hexp : Continuous (fun y => Real.exp (L * tetShift f L n y)) :=
-        continuous_exp.comp (continuous_const.mul hshift)
+        Real.continuous_exp.comp (continuous_const.mul hshift)
       have hsq : Continuous (fun y => (tetShiftDeriv f f' L n y) ^ 2) := hderiv.pow 2
       have hsum : Continuous (fun y => L ^ 2 * (tetShiftDeriv f f' L n y) ^ 2
           + L * tetShiftDeriv2 f f' f'' L n y) :=
@@ -154,13 +154,15 @@ theorem hasDerivAt_piecewise_of_glue_local {gL gR F : ℝ → ℝ} {c d0 ε : �
     (hgR : HasDerivAt gR d0 c) :
     HasDerivAt F d0 c := by
   have hleft : HasDerivWithinAt F d0 (Set.Icc (c - ε) c) c := by
-    refine (hgL.hasDerivWithinAt).congr (fun x hx => ?_) ?_
+    have h1 : HasDerivWithinAt gL d0 (Set.Icc (c - ε) c) c := hgL.hasDerivWithinAt
+    refine h1.congr ?_ ?_
     · intro x hx
       obtain ⟨hx1, hx2⟩ := Set.mem_Icc.mp hx
       exact hFL x hx1 hx2
     · exact hFL c (by linarith) le_rfl
   have hright : HasDerivWithinAt F d0 (Set.Icc c (c + ε)) c := by
-    refine (hgR.hasDerivWithinAt).congr (fun x hx => ?_) ?_
+    have h1 : HasDerivWithinAt gR d0 (Set.Icc c (c + ε)) c := hgR.hasDerivWithinAt
+    refine h1.congr ?_ ?_
     · intro x hx
       obtain ⟨hx1, hx2⟩ := Set.mem_Icc.mp hx
       exact hFR x hx1 hx2
@@ -175,12 +177,12 @@ theorem hasDerivAt_piecewise_of_glue_local {gL gR F : ℝ → ℝ} {c d0 ε : �
       · obtain ⟨hx1, hx2⟩ := Set.mem_Icc.mp hx
         exact ⟨hx1, le_trans hx2 (by linarith)⟩
       · obtain ⟨hx1, hx2⟩ := Set.mem_Icc.mp hx
-        exact ⟨hx1, hx2⟩
+        exact ⟨le_trans (by linarith) hx1, hx2⟩
     · intro hx
       obtain ⟨hx1, hx2⟩ := Set.mem_Icc.mp hx
       by_cases hxc : x ≤ c
       · exact Or.inl ⟨hx1, hxc⟩
-      · exact Or.inr ⟨le_of_lt hxc, hx2⟩
+      · exact Or.inr ⟨le_of_lt (lt_of_not_ge hxc), hx2⟩
   rw [hset] at hunion
   exact hunion.hasDerivAt (Icc_mem_nhds (by linarith) (by linarith))
 
@@ -210,21 +212,8 @@ theorem f'_continuous : Continuous f' := by
 /-- The formal second derivative of the generator is continuous: it is a
 polynomial in `y`. -/
 theorem tet6Deriv2_continuous (b L a1 : ℝ) : Continuous (tet6Deriv2 b L a1) := by
-  have h : Continuous (fun y : ℝ =>
-      2 * a2 b L a1 + 6 * a3 b L a1 * y + 12 * a4 b L a1 * y ^ 2 +
-        20 * a5 b L a1 * y ^ 3 + 30 * a6 b L a1 * y ^ 4) := by
-    have hp : ∀ k : ℕ, Continuous (fun y : ℝ => y ^ k) := fun k => continuous_pow k
-    have h1 : Continuous (fun y : ℝ => 6 * a3 b L a1 * y) :=
-      continuous_const.mul continuous_id
-    have h2 : Continuous (fun y : ℝ => 12 * a4 b L a1 * y ^ 2) :=
-      continuous_const.mul (hp 2)
-    have h3 : Continuous (fun y : ℝ => 20 * a5 b L a1 * y ^ 3) :=
-      continuous_const.mul (hp 3)
-    have h4 : Continuous (fun y : ℝ => 30 * a6 b L a1 * y ^ 4) :=
-      continuous_const.mul (hp 4)
-    have h0 : Continuous (fun _ : ℝ => 2 * a2 b L a1) := continuous_const
-    exact h0.add (h1.add (h2.add (h3.add h4)))
-  simpa only [tet6Deriv2] using h
+  unfold tet6Deriv2
+  fun_prop
 
 /-- The base-`2` second derivative of the generator is continuous. -/
 theorem f''_continuous : Continuous f'' := by
