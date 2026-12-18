@@ -30,6 +30,19 @@ For the lower logarithmic branch, the value and first two derivatives match
 `tet6` at `y = -1`, and the branch has the claimed first and second derivatives
 wherever `f` is twice differentiable and nonzero.
 
+**At base `b = 2` the generator is proved to be strictly positive on
+`(-1, 1]`.** The module `Positivity.lean` contains the certificate
+`tet6_pos_two : -1 < y → y ≤ 1 → 0 < tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) y`,
+together with `tet6Deriv_pos_two`, the positivity of the first derivative on
+`(-1, 1)`. The certificate uses exact rational arithmetic only: rational
+brackets for `log 2`, for the coefficients `A`, `B`, `C` of the compatibility
+quadratic, for the discriminant and its square root, for the physical slope and
+for the six coefficients `a₂, …, a₆`, and a Bernstein form of `tet6'` whose six
+coefficients are all positive. Every number is produced by
+`scripts/emit_positivity.py`, which checks each interval step before
+emitting the corresponding Lean step, and re-checked independently at 60 digits
+by `scripts/check_positivity.py`.
+
 ## The math
 Integer tetration is defined by `^0 b = 1` and `^(n+1) b = b ^ (^n b)`. To extend
 the height continuously, write `L = log b` and put a degree-6 polynomial
@@ -96,6 +109,7 @@ splicing branches with matching derivatives. The global piecewise function
 ## Lean
 - `Defs.lean`: definitions and the main statement propositions
 - `Proofs.lean`: proofs
+- `Positivity.lean`: the base-2 positivity certificate (imports `Proofs.lean`)
 - Main results: `anchors`, `c1_seams`, `c2_seams`, `derivatives`, `tower_glue`
 - Slope quadratic: `c2SlopeCond_iff_quadPoly`, `disc_eq_witness`,
   `disc_nonneg_of_witness`, `quadDisc_pos_of_witness`, `quadA_neg`,
@@ -113,6 +127,13 @@ splicing branches with matching derivatives. The global piecewise function
   `quadPolyTwo_pos_r7`, `quadPolyTwo_pos_of_log_small`, `slopeQuadQ_mono`,
   `slopeQuadR_mono`, `quadPoly_pos_witness9`, `quadDisc_pos_of_base`,
   `physSlope_is_physical_of_all`
+- Base-2 positivity (`Positivity.lean`): `log_two_bounds`,
+  `log_two_pow2_bounds` … `log_two_pow4_bounds`, `quadA_two_bounds`,
+  `quadB_two_bounds`, `quadC_two_bounds`, `quadX_two_bounds`,
+  `quadY_two_bounds`, `disc_two_bounds`, `disc_two_sqrt_bounds`,
+  `physSlope_two_bounds`, `slope_sq_bounds`, `slope_log_bounds`,
+  `slope_log2_bounds`, `slope_log3_sq_bounds`, `a2_two_bounds` …
+  `a6_two_bounds`, `bernstein5`, `tet6Deriv_pos_two`, `tet6_pos_two`
 - Global scaffolding: `GlobalRegularity.hasDerivAt_piecewise_of_glue`,
   `GlobalRegularity.lower_seam_C0`, `lower_seam_C1`, `lower_seam_C2`,
   `lowerLogExt_hasDerivAt`, `lowerLogExtDeriv_hasDerivAt`, the `tetShift_*`
@@ -122,6 +143,9 @@ splicing branches with matching derivatives. The global piecewise function
   (benchmark audit, slope-quadratic plan, global-extension plan)
 - Numerical audit: `python3 scripts/check_benchmarks.py` (benchmarks) and
   `python3 scripts/check_tet6_pos.py` (positivity of the generator)
+- Base-2 certificate: `python3 scripts/emit_positivity.py --write` regenerates
+  `Positivity.lean`, and `python3 scripts/check_positivity.py` re-checks every
+  bracket at 60 digits (both must be run from `Tools/TetrationC2/scripts`)
 - `scratch/exp_api.lean`: compiled scratch file that pins down the exact
   Mathlib lemma names, argument orders and proof shapes used above
 
@@ -136,6 +160,13 @@ import Tools.TetrationC2.Proofs
 #check Tools.TetrationC2.quadDisc_pos_of_base
 #check Tools.TetrationC2.physSlope_is_physical_of_all
 #check Tools.TetrationC2.GlobalRegularity.lower_seam_C2
+```
+
+```lean
+import Tools.TetrationC2.Positivity
+
+#check Tools.TetrationC2.tet6_pos_two
+#check Tools.TetrationC2.tet6Deriv_pos_two
 ```
 
 ## Conjectures / evidence
@@ -158,10 +189,11 @@ import Tools.TetrationC2.Proofs
   formalized here.
 
 ## Open bits
-- Prove `0 < tet6 b L a1 y` on `(-1, 1]` (for the bases where it holds, see
-  above), so that the logarithmic branch is C² on `(-2, -1]`. The numerical
-  evidence suggests restricting to `b ≤ 100`; the estimates on `tet6'` are
-  still to be formalized.
+- Prove `0 < tet6 b L a1 y` on `(-1, 1]` for the other bases where it holds
+  (see above); the base `b = 2` case is done (`Positivity.lean`), so that the
+  logarithmic branch is C² on `(-2, -1]` at base `2`. The numerical evidence
+  suggests restricting to `b ≤ 100`; the estimates on `tet6'` are still to be
+  formalized for the other bases.
 - Instantiate the gluing lemma at `y = -1` and at every integer boundary to
   prove `ContDiffOn ℝ 2 (tetGlobal (tet6 b L a1) L) (Set.Ioi (-2))`.
 - Formalize the numerical benchmarks and their error bounds.
