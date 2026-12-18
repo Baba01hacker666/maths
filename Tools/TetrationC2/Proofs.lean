@@ -8,6 +8,11 @@ The proofs below check the `tet6` anchors and C¹/C² seams, the derivatives of
 `tet6`, and the seam matching of the recursive tower shifts at every integer
 boundary.  They do **not** prove existence of a global C² function on all of ℝ,
 nor agreement with Kneser tetration; see `README.md` for the precise scope.
+
+The positivity of the generator at base `b = 2` is proved in the separate
+module `Tools.TetrationC2.Positivity`, which imports this one: it certifies
+`0 < tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)) y` for `-1 < y ≤ 1` with
+exact rational arithmetic.
 -/
 
 namespace Tools.TetrationC2
