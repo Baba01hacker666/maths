@@ -139,6 +139,20 @@ splicing branches with matching derivatives. The global piecewise function
   `lowerLogExt_hasDerivAt`, `lowerLogExtDeriv_hasDerivAt`, the `tetShift_*`
   unfolding lemmas, and `tetGlobal_of_lt_neg_one` / `tetGlobal_of_mem` /
   `tetGlobal_of_gt_one`
+- Tower glue (`Tower.lean`): `Tower.tetShift_glue_C0`,
+  `Tower.tetShiftDeriv_glue_C1`, `Tower.tetShiftDeriv2_glue_C2` (the generic
+  tower pieces of heights `n` and `n + 1` agree in value, in first derivative
+  and in second derivative at the junction), `BaseTwo.tower_glue_C0_two` …
+  `tower_glue_C2_two`, and `BaseTwo.global_c2_junctions_two`, which states that
+  the spliced base-`2` construction is C² across every one of its junctions
+- Piece regularity (`Global.lean`):
+  `GlobalRegularity.tetShift_hasDerivAt`, `tetShiftDeriv_hasDerivAt`,
+  `tetShift_continuous`, `tetShiftDeriv_continuous`, `tetShiftDeriv2_continuous`
+  (the tower pieces are smooth when the seed and its derivatives are), the
+  local two-sided gluing lemma
+  `GlobalRegularity.hasDerivAt_piecewise_of_glue_local`, and the base-`2`
+  instances `BaseTwo.tetShift_hasDerivAt_two`, `tetShiftDeriv_hasDerivAt_two`,
+  `f_continuous`, `f'_continuous`, `f''_continuous`
 - Source write-ups: `1.md` (original construction and benchmarks) and `2.md`
   (benchmark audit, slope-quadratic plan, global-extension plan)
 - Numerical audit: `python3 scripts/check_benchmarks.py` (benchmarks) and
