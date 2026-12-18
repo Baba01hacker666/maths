@@ -29,13 +29,14 @@ namespace Tools.TetrationC2
 namespace BaseTwo
 
 /-- The generator at base `2` with the physical slope. -/
-abbrev f : ℝ → ℝ := tet6 2 (Real.log 2) (physSlope 2 (Real.log 2))
+noncomputable abbrev f : ℝ → ℝ := tet6 2 (Real.log 2) (physSlope 2 (Real.log 2))
 
 /-- The first derivative of `f`. -/
-abbrev f' : ℝ → ℝ := tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2))
+noncomputable abbrev f' : ℝ → ℝ := tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2))
 
 /-- The second derivative of `f`. -/
-abbrev f'' : ℝ → ℝ := tet6Deriv2 2 (Real.log 2) (physSlope 2 (Real.log 2))
+noncomputable abbrev f'' : ℝ → ℝ :=
+  tet6Deriv2 2 (Real.log 2) (physSlope 2 (Real.log 2))
 
 /-- `log 2` is positive. -/
 theorem log_two_pos : (0 : ℝ) < Real.log 2 := by
@@ -116,7 +117,7 @@ theorem lowerLogExt_hasDerivAt_two (y : ℝ) (hy : -2 < y) (hy1 : y ≤ -1) :
         (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2))
       (GlobalRegularity.lowerLogExtDeriv
         (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2)) y := by
+        (tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2) y) := by
   refine GlobalRegularity.lowerLogExt_hasDerivAt (f := f) (f' := f') (L := Real.log 2)
     (y := y) ?_ ?_ log_two_ne
   · exact tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1)
@@ -132,7 +133,7 @@ theorem lowerLogExtDeriv_hasDerivAt_two (y : ℝ) (hy : -2 < y) (hy1 : y ≤ -1)
       (GlobalRegularity.lowerLogExtDeriv2
         (tet6 2 (Real.log 2) (physSlope 2 (Real.log 2)))
         (tet6Deriv 2 (Real.log 2) (physSlope 2 (Real.log 2)))
-        (tet6Deriv2 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2)) y := by
+        (tet6Deriv2 2 (Real.log 2) (physSlope 2 (Real.log 2))) (Real.log 2) y) := by
   refine GlobalRegularity.lowerLogExtDeriv_hasDerivAt (f := f) (f' := f') (f'' := f'')
     (L := Real.log 2) (y := y) ?_ ?_ ?_ log_two_ne
   · exact tet6_hasDerivAt 2 (Real.log 2) (physSlope 2 (Real.log 2)) (y + 1)
