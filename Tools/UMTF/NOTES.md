@@ -4,8 +4,9 @@
 
 1. Review the spectral formulas and identify which are meaningful for integer,
    rational, or arbitrary real exponents before choosing formal statements.
-2. Add the nonzero-length ratio/holonomy corollary to the division-free signed
-   sine law; then compare its hypotheses precisely with the formula in `1.md`.
+2. Bridge the pair-coordinate area-quotient theorem to the proposal's
+   `M(θ)e₁` parameterization; keep the half-period and interior-angle claims
+   open until that angle model is formalized.
 3. Formalize the Randers wind-limit and only then attempt general cost or
    tropical-gauge inequalities. The current gauge results are example-specific.
 4. Keep `README.md` and the UMTF row in `STATUS.md` synchronized with CI.
@@ -41,19 +42,27 @@
 - 2026-12-17: Proved the cross-multiplied signed sine law for a closed triangle
   of scaled chiral-unit directions, using oriented-area relations and relative
   sine coordinates. GitHub Actions passed at `f398cbf` (run `50026912853`).
+- 2026-12-17: Derived the ratio form of the signed sine law under nonzero side
+  lengths. GitHub Actions passed at `41318f2` (run `50331102331`).
+- 2026-12-17: Proved the area formula for a closed triangle path of scaled
+  chiral-unit pair directions and identified the signed-sine ratio with its
+  explicit Heisenberg-area quotient when `gamma` and all side lengths are
+  nonzero. GitHub Actions passed at `b5466cb` (run `50332987187`).
 
 ## Current scope and limits
 
 The current proofs establish selected finite algebraic statements and the exact
 examples summarized in `README.md`, plus pure-translation commutator, closed
 three-step translation holonomy, step-then-turn swap gaps, the law of cosines
-for unit pair-coordinate directions, and a division-free cross-multiplied
-signed sine law. They do not establish the proposal's continuous matrix powers,
-general spectral formulas, the explicit nonzero-length holonomy quotient or all
-angle-parameterized triangle claims, arbitrary discrete-arc formulas, the
-quarter-disk balance, Randers wind bounds, or general tropical-gauge
-inequalities. Do not state those claims as theorems unless they are separately
-checked and CI-validated.
+for unit pair-coordinate directions, and cross-multiplied and ratio forms of
+the signed sine law. The area quotient is proved for a closed triangle of
+scaled chiral-unit pair coordinates when the coupling and side lengths are
+nonzero. This does not yet formalize the proposal's `M(θ)e₁` angle
+parameterization, half-period/interior-angle identities, or other
+angle-parameterized triangle claims. Continuous matrix powers, general spectral
+formulas, arbitrary discrete-arc formulas, the quarter-disk balance, Randers
+wind bounds, and general tropical-gauge inequalities also remain open. Do not
+state them as theorems unless they are separately checked and CI-validated.
 
 ## Dead ends and validation notes
 

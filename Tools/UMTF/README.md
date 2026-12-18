@@ -12,8 +12,12 @@ value `1` when both inputs are determinant-one pairs. The same coordinate law
 is also proved associative and has `(1, 0)` as identity. For two unit
 chiral directions, a polarized-form identity gives the law of cosines with the
 centered cosine of their relative chiral turn. For a closed triangle of scaled
-unit directions, Lean also proves the cross-multiplied signed sine law, which
-avoids division by side lengths.
+unit directions, Lean proves both the cross-multiplied signed sine law and its
+ratio form under nonzero side-length hypotheses. With nonzero coupling, the
+ratio is also identified with the explicit area coordinate of the corresponding
+three-translation path. These are pair-coordinate results: the formalization
+does not yet connect the directions to `M(θ)e₁` or establish the other
+angle-parameterized triangle claims in `1.md`.
 
 For parameters `m` and `k`, a chiral pair `(c, s)` has quadratic form
 
@@ -86,15 +90,19 @@ inequalities.
 ## Lean files and key results
 
 - `Defs.lean`: chiral pairs, their quadratic and polarized forms, scaling and
-  product, the explicit `2 × 2` chiral matrix, chiral-Heisenberg states and
-  product, Randers cost and tropical gauge definitions, and example data.
+  product, the explicit `2 × 2` chiral matrix, chiral-Heisenberg states,
+  `chiralTranslationTrianglePath`, Randers cost and tropical gauge definitions,
+  and example data.
 - `Proofs.lean`: algebraic laws, conditional chiral-Heisenberg laws, and the
   example proofs.
 - Core results: `chiralForm_compose`, `chiralMatrix_compose`,
   `chiralMatrix_det_eq_form`, `chiralLawOfCosines`, `generatorPair_isUnit`,
   `generatorIterates_areUnits`,
   `chiralTranslation_commutator`, `chiralTranslation_triangle_holonomy`,
-  `chiralStepTurn_swap_gaps`, `chiralTriangle_sine_law_cross_multiplied`,
+  `chiralTriangle_translation_area_formula`,
+  `chiralTriangle_sine_law_cross_multiplied`,
+  `chiralTriangle_sine_law_ratios`,
+  `chiralTriangle_sine_law_holonomy_quotient`, `chiralStepTurn_swap_gaps`,
   `chiralHeisenbergMul_inverse_left`,
   `chiralHeisenbergMul_inverse_right`, and `chiralHeisenbergMul_assoc`.
 - Pell results: `Examples.tilted_integer_solution_iff_pell_orbit`,
@@ -112,27 +120,28 @@ Import `Tools.UMTF.Proofs` to use the theorems.
 ## Conjectures / unchecked proposal claims
 
 The formalization does **not** establish the proposal's general continuous
-spectral formulas or continuous matrix powers; the ratio form of the signed
-sine law with its explicit holonomy quotient or all angle-labeled
+spectral formulas or continuous matrix powers; the angle-parameterized triangle
+theorem (including the bridge from `M(θ)e₁` to the pair-coordinate hypotheses,
+and the half-period/interior-angle identities) or other angle-labeled
 triangle-holonomy claims; arbitrary closed forms for discrete arcs or the
 quarter-disk balance; Randers wind-limit positivity/bounds; or the general
 Carnot homogeneity and triangle inequality for the tropical gauges. It does
-prove the law of cosines for unit pair-coordinate directions, a division-free
-cross-multiplied signed sine law, pure-translation commutator and closed-triangle
-holonomy, and the stated step-then-turn swap gaps. These do not establish the
-remaining angle-parameterized triangle or path claims. The specific examples
-listed above are proved, but should not be generalized beyond their stated
-hypotheses.
+prove the sine-law area quotient for a closed triangle of scaled chiral-unit
+pair coordinates and its explicit pure-translation path area. This algebraic
+result does not by itself formalize the proposal's angle-parameterized theorem
+or other angle-dependent claims. The specific examples listed above are proved,
+but should not be generalized beyond their stated hypotheses.
 
 ## Validation
 
-GitHub Actions `Lean check` passed on commit `f398cbf` (run `50026912853`).
+GitHub Actions `Lean check` passed on commit `b5466cb` (run `50332987187`).
 Lean and Lake are not available locally in this checkout; use push-triggered
 GitHub CI for Lean validation.
 
 ## Next steps
 
 - Review and formalize meaningful integer and continuous spectral formulas.
-- Add the nonzero-length ratio/holonomy corollary, then address the curved-arc,
-  Randers-bound, and tropical-gauge claims one at a time, checking each
-  statement against `1.md` before documenting it as proved.
+- Connect the pair-coordinate theorem to the proposal's `M(θ)e₁`
+  parameterization, and formalize only the angle claims justified by that bridge.
+- Then address the curved-arc, Randers-bound, and tropical-gauge claims one at a
+  time, checking each statement against `1.md` before documenting it as proved.
