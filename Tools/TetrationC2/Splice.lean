@@ -220,7 +220,7 @@ theorem tetGlobal_eq_eventually_cell {f : ℝ → ℝ} {L : ℝ} {n : ℕ} {y : 
   have hzf : Nat.floor z = n := natFloor_eq hz0 (le_of_lt hz1) hz2
   have hgt : 1 < z := by linarith
   rw [tetGlobal_of_gt_one hgt]
-  simp only [hzf]
+  rw [hzf]
 
 /-! ### Differentiability of a translated tower piece -/
 

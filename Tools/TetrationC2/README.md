@@ -104,7 +104,11 @@ derivatives agree at every integer boundary. Downward, the logarithmic branch
 `y = -1` are proved from the C¹/C² seam equations of `f`, and its first two
 derivatives are computed pointwise. A two-sided gluing lemma is available for
 splicing branches with matching derivatives. The global piecewise function
-`tetGlobal` is defined, but its global C² regularity is **not** proved.
+`tetGlobal` is defined, and its global C¹ regularity is proved: it is
+differentiable on `(-2, ∞)` with derivative `tetGlobalDeriv`. One step
+further, the global first derivative is differentiable on `(-2, ∞)` with
+derivative `tetGlobalDeriv2`. The global C² regularity — i.e. the *continuity*
+of that second derivative — is still **not** proved.
 
 ## Lean
 - `Defs.lean`: definitions and the main statement propositions
@@ -153,6 +157,24 @@ splicing branches with matching derivatives. The global piecewise function
   `GlobalRegularity.hasDerivAt_piecewise_of_glue_local`, and the base-`2`
   instances `BaseTwo.tetShift_hasDerivAt_two`, `tetShiftDeriv_hasDerivAt_two`,
   `f_continuous`, `f'_continuous`, `f''_continuous`
+- Splicing (`Splice.lean`): the value, first-derivative and second-derivative
+  descriptions of the global extension
+  (`GlobalRegularity.tetGlobal_of_lt_neg_one` / `tetGlobal_of_mem_le` /
+  `tetGlobal_of_gt_one` and the `tetGlobalDeriv_*` / `tetGlobalDeriv2_*`
+  counterparts), the local agreement lemmas
+  `tetGlobal_eq_eventually_lower` / `tetGlobal_eq_eventually_gen` /
+  `tetGlobal_eq_eventually_cell` (and their `tetGlobalDeriv_*` counterparts),
+  the floor-index helpers `natFloor_index_facts` and `natFloor_eq`, and
+  `BaseTwo.tetGlobal_hasDerivAt_two` — the spliced base-`2` function is
+  differentiable on `(-2, ∞)`
+- One derivative further (`Second.lean`): the local agreement lemmas
+  `GlobalRegularity.tetGlobalDeriv_eq_eventually_lower` /
+  `tetGlobalDeriv_eq_eventually_gen` / `tetGlobalDeriv_eq_eventually_cell`,
+  the translated tower piece's differentiability
+  `GlobalRegularity.tetShiftDeriv_cell_hasDerivAt`, and
+  `BaseTwo.tetGlobalDeriv_hasDerivAt_two` — the global first derivative is
+  differentiable on `(-2, ∞)`, with derivative
+  `GlobalRegularity.tetGlobalDeriv2`
 - Source write-ups: `1.md` (original construction and benchmarks) and `2.md`
   (benchmark audit, slope-quadratic plan, global-extension plan)
 - Numerical audit: `python3 scripts/check_benchmarks.py` (benchmarks) and
@@ -208,6 +230,14 @@ import Tools.TetrationC2.Positivity
   logarithmic branch is C² on `(-2, -1]` at base `2`. The numerical evidence
   suggests restricting to `b ≤ 100`; the estimates on `tet6'` are still to be
   formalized for the other bases.
-- Instantiate the gluing lemma at `y = -1` and at every integer boundary to
-  prove `ContDiffOn ℝ 2 (tetGlobal (tet6 b L a1) L) (Set.Ioi (-2))`.
+- Prove the *continuity* of the global second derivative
+  `GlobalRegularity.tetGlobalDeriv2` on `(-2, ∞)`. The differentiability of
+  the global first derivative is proved (`BaseTwo.tetGlobalDeriv_hasDerivAt_two`),
+  but continuity of `tetGlobalDeriv2` is not, so
+  `ContDiffOn ℝ 2 (tetGlobal (tet6 b L a1) L) (Set.Ioi (-2))` is still open.
+  The pieces are available: `GlobalRegularity.tetShiftDeriv2_continuous` for
+  the tower parts, `f''_continuous` for the generator, and a local two-sided
+  *continuity* gluing lemma would still have to be written down (the existing
+  `hasDerivAt_piecewise_of_glue_local` glues differentiability, not
+  continuity).
 - Formalize the numerical benchmarks and their error bounds.
