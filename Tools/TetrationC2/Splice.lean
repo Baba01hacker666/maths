@@ -44,6 +44,8 @@ The kinds of point are handled separately:
 
 namespace Tools.TetrationC2
 
+open scoped Topology
+
 namespace GlobalRegularity
 
 /-! ### Unfolding the global derivatives -/
@@ -191,8 +193,10 @@ theorem tetGlobal_of_cell {f : ℝ → ℝ} {L : ℝ} {n : ℕ} {y : ℝ}
 logarithmic branch. -/
 theorem tetGlobal_eq_eventually_lower {f : ℝ → ℝ} {L y : ℝ} (hy : y < -1) :
     tetGlobal f L =ᶠ[𝓝 y] lowerLogExt f L := by
-  filter_upwards [Iio_mem_nhds hy] with x hx
-  exact tetGlobal_of_lt_neg_one (Set.mem_Iio.mp hx)
+  have hnh : Ioo (y - 1) (-1) ∈ 𝓝 y := Ioo_mem_nhds (by linarith) (by linarith)
+  filter_upwards [hnh] with x hx
+  obtain ⟨_, hx2⟩ := Set.mem_Ioo.mp hx
+  exact tetGlobal_of_lt_neg_one hx2
 
 /-- Near a point of the fundamental interval the global extension is the
 generator. -/
@@ -414,7 +418,7 @@ theorem tetGlobal_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
               have hx4 : x < (m : ℝ) + 1 := by linarith
               exact GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two hm1 hx3 hx4
             · have hx3 : x = y := by linarith
-              subst hx3
+              rw [hx3]
               have hcell : GlobalRegularity.tetGlobal f (Real.log 2) y
                   = GlobalRegularity.tetShift f (Real.log 2) (m + 1)
                     (y - ((m + 1 : ℕ) : ℝ)) := by
@@ -429,8 +433,8 @@ theorem tetGlobal_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
                 = GlobalRegularity.tetShift f (Real.log 2) (m + 1)
                   (x - ((m + 1 : ℕ) : ℝ)) := by
             intro x hx1 hx2
-            have hx3 : ((m + 1 : ℕ) : ℝ) ≤ x := by linarith
-            have hx4 : x < ((m + 1 : ℕ) : ℝ) + 1 := by linarith
+            have hx3 : ((m + 1 : ℕ) : ℝ) ≤ x := by rw [hmc]; exact hx1
+            have hx4 : x < ((m + 1 : ℕ) : ℝ) + 1 := by rw [hmc]; linarith
             exact GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two (by omega) hx3 hx4
           have hglue := GlobalRegularity.hasDerivAt_piecewise_of_glue_local
             (gL := fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) m (z - (m : ℝ)))
