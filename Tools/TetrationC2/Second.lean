@@ -234,7 +234,10 @@ theorem tetGlobalDeriv_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
             rw [GlobalRegularity.tetGlobalDeriv_of_mem_one]
             rw [hone]
             exact hderiv1.symm
-          · have hxgt : 1 < x := by linarith
+          · have hxne : 1 ≠ x := by
+              intro hcon
+              exact hx hcon.symm
+            have hxgt : 1 < x := lt_of_le_of_ne hx1 hxne
             have hfloor : Nat.floor x = 1 := by
               have hz : (0 : ℝ) ≤ x := by linarith
               have hxle : ((1 : ℕ) : ℝ) ≤ x := by rw [Nat.cast_one]; linarith
