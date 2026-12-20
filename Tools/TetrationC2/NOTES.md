@@ -15,6 +15,15 @@
 - Instantiate `GlobalRegularity.hasDerivAt_piecewise_of_glue` together with the
   seam and tower-gluing lemmas to prove
   `ContDiffOn ℝ 2 (tetGlobal (tet6 b L a1) L) (Set.Ioi (-2))`.
+  **Partly done:** the spliced base-`2` function is differentiable on
+  `(-2, ∞)` (`BaseTwo.tetGlobal_hasDerivAt_two` in `Splice.lean`), and its
+  global first derivative is differentiable there as well
+  (`BaseTwo.tetGlobalDeriv_hasDerivAt_two` in `Second.lean`). What is still
+  missing is the *continuity* of `GlobalRegularity.tetGlobalDeriv2`: the
+  pieces are available (`tetShiftDeriv2_continuous`, `f''_continuous`), but
+  the local two-sided gluing lemma that exists
+  (`hasDerivAt_piecewise_of_glue_local`) glues differentiability, not
+  continuity, so an analogous continuity lemma is still to be written.
 
 ## Log
 - 2026-12-16: added the base-2 positivity certificate in the new module
