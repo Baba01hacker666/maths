@@ -31,7 +31,7 @@ The kinds of point are handled separately:
 
 # Main results
 
-* `GlobalRegularity.tetGlobal_of_cell`: on the cell `[n, n + 1)` the global
+* `GlobalRegularity.tetGlobal_of_cell`: on the cell `[n, n + 1]` the global
   extension is the tower piece of height `n`.
 * `GlobalRegularity.tetGlobal_eq_eventually_lower`,
   `tetGlobal_eq_eventually_gen`, `tetGlobal_eq_eventually_cell`: the local
@@ -67,7 +67,6 @@ namespace GlobalRegularity
   have h2 : ¬ y ≤ 1 := by linarith
   unfold tetGlobalDeriv
   rw [ite_eq_right h1, ite_eq_right h2]
-  rfl
 
 /-- The global second derivative on the lower branch. -/
 @[simp] theorem tetGlobalDeriv2_of_lt_neg_one {f f' f'' : ℝ → ℝ} {L y : ℝ} (h : y < -1) :
@@ -89,7 +88,55 @@ namespace GlobalRegularity
   have h2 : ¬ y ≤ 1 := by linarith
   unfold tetGlobalDeriv2
   rw [ite_eq_right h1, ite_eq_right h2]
-  rfl
+
+/-! ### The fundamental interval, spelled out at concrete points
+
+The following restatements fix the point of the fundamental interval, so that
+they can be used without having to supply a side condition about a
+metavariable. -/
+
+/-- On the fundamental interval the global extension is the generator. -/
+theorem tetGlobal_of_mem_le {f : ℝ → ℝ} {L x : ℝ} (h1 : -1 ≤ x) (h2 : x ≤ 1) :
+    tetGlobal f L x = f x := by
+  apply tetGlobal_of_mem
+  · linarith
+  · exact h2
+
+/-- At the left endpoint `-1` the global extension is the generator. -/
+theorem tetGlobal_of_mem_neg_one {f : ℝ → ℝ} {L : ℝ} :
+    tetGlobal f L (-1) = f (-1) := by
+  apply tetGlobal_of_mem
+  · linarith
+  · linarith
+
+/-- At the right endpoint `1` the global extension is the generator. -/
+theorem tetGlobal_of_mem_one {f : ℝ → ℝ} {L : ℝ} :
+    tetGlobal f L 1 = f 1 := by
+  apply tetGlobal_of_mem
+  · linarith
+  · linarith
+
+/-- On the fundamental interval the global first derivative is the
+generator's. -/
+theorem tetGlobalDeriv_of_mem_le {f f' : ℝ → ℝ} {L x : ℝ} (h1 : -1 ≤ x) (h2 : x ≤ 1) :
+    tetGlobalDeriv f f' L x = f' x := by
+  apply tetGlobalDeriv_of_mem
+  · linarith
+  · exact h2
+
+/-- At the left endpoint `-1` the global first derivative is the generator's. -/
+theorem tetGlobalDeriv_of_mem_neg_one {f f' : ℝ → ℝ} {L : ℝ} :
+    tetGlobalDeriv f f' L (-1) = f' (-1) := by
+  apply tetGlobalDeriv_of_mem
+  · linarith
+  · linarith
+
+/-- At the right endpoint `1` the global first derivative is the generator's. -/
+theorem tetGlobalDeriv_of_mem_one {f f' : ℝ → ℝ} {L : ℝ} :
+    tetGlobalDeriv f f' L 1 = f' 1 := by
+  apply tetGlobalDeriv_of_mem
+  · linarith
+  · linarith
 
 /-! ### Locating a point in its tower cell -/
 
@@ -98,8 +145,12 @@ cell `[Nat.floor y, Nat.floor y + 1]`. -/
 theorem natFloor_index_facts (y : ℝ) (hy : 1 < y) :
     1 ≤ Nat.floor y ∧ (Nat.floor y : ℝ) ≤ y ∧ y < (Nat.floor y : ℝ) + 1 := by
   have h0 : (0 : ℝ) ≤ y := by linarith
-  refine ⟨(Nat.le_floor_iff h0).mpr (by linarith), Nat.floor_le h0, ?_⟩
-  simpa using (Nat.lt_floor_add_one y)
+  have hle : (Nat.floor y : ℝ) ≤ y := Nat.floor_le h0
+  have hlt : y < (Nat.floor y : ℝ) + 1 := Nat.lt_floor_add_one y
+  have hge : 1 ≤ Nat.floor y := by
+    have h2 : ((1 : ℕ) : ℝ) ≤ y := by rw [Nat.cast_one]; linarith
+    exact (Nat.le_floor_iff (n := 1) h0).mpr h2
+  exact ⟨hge, hle, hlt⟩
 
 /-- A cell of the tower part determines the floor index. -/
 theorem natFloor_eq {n : ℕ} {z : ℝ} (hz : 0 ≤ z) (h1 : (n : ℝ) ≤ z)
@@ -108,7 +159,7 @@ theorem natFloor_eq {n : ℕ} {z : ℝ} (hz : 0 ≤ z) (h1 : (n : ℝ) ≤ z)
 
 /-! ### The global extension on a single cell -/
 
-/-- On the cell `[n, n + 1)`, with `n ≥ 1`, the global extension is the tower
+/-- On the cell `[n, n + 1]`, with `n ≥ 1`, the global extension is the tower
 piece of height `n`. -/
 theorem tetGlobal_of_cell {f : ℝ → ℝ} {L : ℝ} {n : ℕ} {y : ℝ}
     (h0 : f 1 = Real.exp (L * f 0))
@@ -119,15 +170,19 @@ theorem tetGlobal_of_cell {f : ℝ → ℝ} {L : ℝ} {n : ℕ} {y : ℝ}
     have hz : (0 : ℝ) ≤ y := by linarith
     simp only [natFloor_eq hz hy hy1]
   · have hy2 : y ≤ 1 := by linarith
-    have hn1 : n = 1 := by
-      have hnR : (n : ℝ) ≤ 1 := by linarith
-      have hnN : n ≤ 1 := by exact_mod_cast hnR
-      omega
+    have hnR : (n : ℝ) ≤ 1 := by linarith
+    have hnN : n ≤ 1 := by
+      have h2 : ((n : ℕ) : ℝ) ≤ ((1 : ℕ) : ℝ) := by rw [Nat.cast_one]; exact hnR
+      exact Nat.cast_le.mp h2
+    have hn1 : n = 1 := by omega
+    have hy3 : y = 1 := by
+      have h2 : ((n : ℕ) : ℝ) = 1 := by rw [hn1, Nat.cast_one]
+      linarith
     subst hn1
-    have hy3 : y = 1 := by linarith
     subst hy3
-    rw [tetGlobal_of_mem (by linarith) (by linarith)]
-    rw [show (1 - 1 : ℝ) = 0 by ring]
+    have h2 : (1 : ℝ) - ((1 : ℕ) : ℝ) = 0 := by rw [Nat.cast_one]; ring
+    rw [h2]
+    rw [tetGlobal_of_mem_one]
     exact (tetShift_one_zero h0).symm
 
 /-! ### Local agreement with each piece -/
@@ -137,7 +192,7 @@ logarithmic branch. -/
 theorem tetGlobal_eq_eventually_lower {f : ℝ → ℝ} {L y : ℝ} (hy : y < -1) :
     tetGlobal f L =ᶠ[𝓝 y] lowerLogExt f L := by
   filter_upwards [Iio_mem_nhds hy] with x hx
-  exact tetGlobal_of_lt_neg_one hx
+  exact tetGlobal_of_lt_neg_one (Set.mem_Iio.mp hx)
 
 /-- Near a point of the fundamental interval the global extension is the
 generator. -/
@@ -145,19 +200,20 @@ theorem tetGlobal_eq_eventually_gen {f : ℝ → ℝ} {L y : ℝ} (hy1 : -1 < y)
     tetGlobal f L =ᶠ[𝓝 y] f := by
   filter_upwards [Icc_mem_nhds hy1 hy2] with x hx
   obtain ⟨hx1, hx2⟩ := Set.mem_Icc.mp hx
-  exact tetGlobal_of_mem (by linarith) hx2
+  exact tetGlobal_of_mem_le hx1 hx2
 
 /-- Inside a cell of the tower part the global extension is the tower piece of
 that cell. -/
 theorem tetGlobal_eq_eventually_cell {f : ℝ → ℝ} {L : ℝ} {n : ℕ} {y : ℝ}
     (hn : 1 ≤ n) (hy1 : (n : ℝ) < y) (hy2 : y < (n : ℝ) + 1) :
     tetGlobal f L =ᶠ[𝓝 y] fun z => tetShift f L n (z - (n : ℝ)) := by
-  have hfloor : ∀ᶠ z in 𝓝 y, Nat.floor z = n ∧ (n : ℝ) < z ∧ z < (n : ℝ) + 1 := by
-    filter_upwards [Ioo_mem_nhds hy1 hy2] with z hz
-    obtain ⟨hz1, hz2⟩ := Set.mem_Ioo.mp hz
-    exact ⟨natFloor_eq (by linarith) hz1 hz2, hz1, hz2⟩
-  filter_upwards [hfloor] with z hz
-  obtain ⟨hzf, hz1, hz2⟩ := hz
+  filter_upwards [Ioo_mem_nhds hy1 hy2] with z hz
+  obtain ⟨hz1, hz2⟩ := Set.mem_Ioo.mp hz
+  have hnR : (1 : ℝ) ≤ (n : ℝ) := by
+    have h2 : ((1 : ℕ) : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr hn
+    rwa [Nat.cast_one] at h2
+  have hz0 : (0 : ℝ) ≤ z := by linarith
+  have hzf : Nat.floor z = n := natFloor_eq hz0 hz1 hz2
   have hgt : 1 < z := by linarith
   rw [tetGlobal_of_gt_one hgt]
   simp only [hzf]
@@ -169,12 +225,9 @@ differentiable with derivative `tetShiftDeriv f f' L n (y - n)`. -/
 theorem tetShift_cell_hasDerivAt {f f' : ℝ → ℝ} {L : ℝ}
     (hf : ∀ y, HasDerivAt f (f' y) y) (n : ℕ) (y : ℝ) :
     HasDerivAt (fun z : ℝ => tetShift f L n (z - (n : ℝ)))
-      (tetShiftDeriv f f' L n (y - (n : ℝ))) y := by
-  have hsub : HasDerivAt (fun z : ℝ => z - (n : ℝ)) 1 y := by
-    have hid : HasDerivAt (fun z : ℝ => z) 1 y := hasDerivAt_id'
-    simpa using hid.sub_const (n : ℝ)
-  have hcomp := hsub.comp (tetShift_hasDerivAt hf n (y - (n : ℝ)))
-  simpa using hcomp
+      (tetShiftDeriv f f' L n (y - (n : ℝ))) y :=
+  HasDerivAt.comp_sub_const (𝕜 := ℝ) y (n : ℝ)
+    (tetShift_hasDerivAt hf n (y - (n : ℝ)))
 
 end GlobalRegularity
 
@@ -217,12 +270,14 @@ theorem tetGlobal_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
       · exact GlobalRegularity.tetGlobal_of_lt_neg_one hx
       · have hx3 : x = -1 := by linarith
         subst hx3
-        rw [GlobalRegularity.tetGlobal_of_mem (by linarith) (by linarith)]
+        rw [GlobalRegularity.tetGlobal_of_mem_neg_one]
         exact lower_seam_two.1.symm
     have hFR : ∀ x, (-1 : ℝ) ≤ x → x ≤ (-1 : ℝ) + 1 →
         GlobalRegularity.tetGlobal f (Real.log 2) x = f x := by
       intro x hx1 hx2
-      rw [GlobalRegularity.tetGlobal_of_mem (by linarith) (by linarith)]
+      have hxm : -1 ≤ x := by linarith
+      have hxm2 : x ≤ 1 := by linarith
+      rw [GlobalRegularity.tetGlobal_of_mem_le hxm hxm2]
     have hglue := GlobalRegularity.hasDerivAt_piecewise_of_glue_local
       (gL := GlobalRegularity.lowerLogExt f (Real.log 2))
       (gR := f)
@@ -230,52 +285,58 @@ theorem tetGlobal_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
       (c := (-1 : ℝ)) (d0 := f' (-1)) (ε := 1)
       (by linarith : (0 : ℝ) < 1) hFL hFR hL hR
     exact hglue.congr_deriv
-      (GlobalRegularity.tetGlobalDeriv_of_mem (by linarith) (by linarith)).symm
+      (GlobalRegularity.tetGlobalDeriv_of_mem_neg_one).symm
   · -- above the seam
     rcases lt_or_ge y 1 with hlt1 | hge1
     · -- inside the fundamental interval
+      have hym1 : -1 < y := by linarith
+      have hym2 : -1 ≤ y := by linarith
+      have hym3 : y ≤ 1 := by linarith
       have h1 : HasDerivAt f (f' y) y := f_hasDerivAt y
       have heq' : GlobalRegularity.tetGlobal f (Real.log 2) =ᶠ[𝓝 y] f :=
-        GlobalRegularity.tetGlobal_eq_eventually_gen (by linarith) hlt1
+        GlobalRegularity.tetGlobal_eq_eventually_gen hym1 hlt1
       have h2 := h1.congr_of_eventuallyEq heq'
       exact h2.congr_deriv
-        (GlobalRegularity.tetGlobalDeriv_of_mem (by linarith) (by linarith)).symm
+        (GlobalRegularity.tetGlobalDeriv_of_mem_le hym2 hym3).symm
     · rcases eq_or_lt_of_le hge1 with heq1 | hgt1
       · -- the junction at y = 1
         subst heq1
         have hL : HasDerivAt f (f' 1) 1 := f_hasDerivAt 1
-        have hR0 : HasDerivAt
-            (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) 1 (z - 1))
-            (GlobalRegularity.tetShiftDeriv f f' (Real.log 2) 1 (1 - 1)) 1 :=
-          GlobalRegularity.tetShift_cell_hasDerivAt f_hasDerivAt 1 1
         have hderiv1 : GlobalRegularity.tetShiftDeriv f f' (Real.log 2) 1 0 = f' 1 := by
-          simpa using
-            (global_tower_glue_C1_two 0).trans (GlobalRegularity.tetShiftDeriv_zero f f' (Real.log 2) 1)
+          have h := (global_tower_glue_C1_two 0).trans
+            (GlobalRegularity.tetShiftDeriv_zero f f' (Real.log 2) 1)
+          exact h
+        have hone : (1 : ℝ) - ((1 : ℕ) : ℝ) = 0 := by rw [Nat.cast_one]; ring
+        have hR0 := GlobalRegularity.tetShift_cell_hasDerivAt f_hasDerivAt 1 1
+        have hR0' : HasDerivAt
+            (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) 1 (z - ((1 : ℕ) : ℝ)))
+            (GlobalRegularity.tetShiftDeriv f f' (Real.log 2) 1 0) 1 := by
+          rw [hone] at hR0
+          exact hR0
         have hR : HasDerivAt
-            (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) 1 (z - 1))
-            (f' 1) 1 := by
-          have h1 : GlobalRegularity.tetShiftDeriv f f' (Real.log 2) 1 (1 - 1) = f' 1 := by
-            rw [show (1 - 1 : ℝ) = 0 by ring]
-            exact hderiv1
-          exact hR0.congr_deriv h1
+            (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) 1 (z - ((1 : ℕ) : ℝ)))
+            (f' 1) 1 :=
+          hR0'.congr_deriv hderiv1
         have hFL : ∀ x, (1 : ℝ) - 1 / 2 ≤ x → x ≤ 1 →
             GlobalRegularity.tetGlobal f (Real.log 2) x = f x := by
           intro x hx1 hx2
-          rw [GlobalRegularity.tetGlobal_of_mem (by linarith) hx2]
+          have hxm : -1 ≤ x := by linarith
+          rw [GlobalRegularity.tetGlobal_of_mem_le hxm hx2]
         have hFR : ∀ x, (1 : ℝ) ≤ x → x ≤ (1 : ℝ) + 1 / 2 →
             GlobalRegularity.tetGlobal f (Real.log 2) x
-              = GlobalRegularity.tetShift f (Real.log 2) 1 (x - 1) := by
+              = GlobalRegularity.tetShift f (Real.log 2) 1 (x - ((1 : ℕ) : ℝ)) := by
           intro x hx1 hx2
-          refine GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two (by linarith) hx1 ?_
-          linarith
+          have hx1' : ((1 : ℕ) : ℝ) ≤ x := by rw [Nat.cast_one]; exact hx1
+          have hx2' : x < ((1 : ℕ) : ℝ) + 1 := by rw [Nat.cast_one]; linarith
+          exact GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two (by omega) hx1' hx2'
         have hglue := GlobalRegularity.hasDerivAt_piecewise_of_glue_local
           (gL := f)
-          (gR := fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) 1 (z - 1))
+          (gR := fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) 1 (z - ((1 : ℕ) : ℝ)))
           (F := GlobalRegularity.tetGlobal f (Real.log 2))
           (c := (1 : ℝ)) (d0 := f' 1) (ε := 1 / 2)
           (by linarith : (0 : ℝ) < 1 / 2) hFL hFR hL hR
         exact hglue.congr_deriv
-          (GlobalRegularity.tetGlobalDeriv_of_mem (by linarith) (by linarith)).symm
+          (GlobalRegularity.tetGlobalDeriv_of_mem_one).symm
       · -- above 1
         obtain ⟨hn1, hfloor_le, hfloor_lt⟩ :=
           GlobalRegularity.natFloor_index_facts y hgt1
@@ -290,25 +351,34 @@ theorem tetGlobal_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
           exact h2.congr_deriv (GlobalRegularity.tetGlobalDeriv_of_gt_one hgt1).symm
         · -- an integer junction of the tower part
           have hyeq : (Nat.floor y : ℝ) = y := le_antisymm hfloor_le (le_of_not_gt hint)
-          have hlt2 : (1 : ℝ) < (Nat.floor y : ℝ) := by
-            rw [hyeq]
-            linarith [hgt1]
-          have hnlt : (1 : ℕ) < Nat.floor y := Nat.cast_lt.mp hlt2
-          set m : ℕ := Nat.floor y - 1 with hm
+          have hnlt : 1 < Nat.floor y := by
+            have hlt2 : (1 : ℝ) < (Nat.floor y : ℝ) := by rw [hyeq]; linarith
+            have h2 : ((1 : ℕ) : ℝ) < (Nat.floor y : ℝ) := by
+              rw [Nat.cast_one]
+              exact hlt2
+            exact Nat.cast_lt.mp h2
+          have hn2 : 2 ≤ Nat.floor y := by omega
+          obtain ⟨m, hm⟩ : ∃ m : ℕ, m + 1 = Nat.floor y :=
+            ⟨Nat.floor y - 1, Nat.sub_add_cancel hn1⟩
           have hm1 : 1 ≤ m := by
-            rw [hm]
+            have h2 : 2 ≤ m + 1 := by rw [hm]; exact hn2
             omega
-          have hmplus : m + 1 = Nat.floor y := by
-            rw [hm]
-            exact Nat.sub_add_cancel (by omega)
           have hcast : (m : ℝ) + 1 = (Nat.floor y : ℝ) := by
-            have h2 := congrArg (fun k : ℕ => (k : ℝ)) hmplus
-            simpa using h2
-          have hmy : (m : ℝ) + 1 = y := by rw [hcast, hyeq]
-          have hmp1 : ((m + 1 : ℕ) : ℝ) = y := by
-            have h2 := congrArg (fun k : ℕ => (k : ℝ)) hmplus
-            rw [hyeq] at h2
+            have h2 : ((m + 1 : ℕ) : ℝ) = (Nat.floor y : ℝ) :=
+              congrArg (fun k : ℕ => (k : ℝ)) hm
+            rw [Nat.cast_add, Nat.cast_one] at h2
             exact h2
+          have hmy : (m : ℝ) + 1 = y := by rw [hcast, hyeq]
+          have hmy1 : y - (m : ℝ) = 1 := by linarith
+          have hmc : ((m + 1 : ℕ) : ℝ) = y := by
+            rw [Nat.cast_add, Nat.cast_one, hmy]
+          have hmy0 : y - ((m + 1 : ℕ) : ℝ) = 0 := by
+            rw [hmc]
+            ring
+          have hmyfloor : y - (Nat.floor y : ℝ) = 0 := by
+            rw [hyeq]
+            ring
+          -- the left piece, of height `m`
           have hL0 : HasDerivAt
               (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) m (z - (m : ℝ)))
               (GlobalRegularity.tetShiftDeriv f f' (Real.log 2) m (y - (m : ℝ))) y :=
@@ -316,12 +386,13 @@ theorem tetGlobal_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
           have hL0' : HasDerivAt
               (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) m (z - (m : ℝ)))
               (GlobalRegularity.tetShiftDeriv f f' (Real.log 2) m 1) y := by
-            rw [show y - (m : ℝ) = 1 by linarith] at hL0
+            rw [hmy1] at hL0
             exact hL0
           have hL : HasDerivAt
               (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) m (z - (m : ℝ)))
               (GlobalRegularity.tetShiftDeriv f f' (Real.log 2) (m + 1) 0) y :=
             hL0'.congr_deriv (global_tower_glue_C1_two m).symm
+          -- the right piece, of height `m + 1`
           have hR0 : HasDerivAt
               (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) (m + 1)
                 (z - ((m + 1 : ℕ) : ℝ)))
@@ -332,42 +403,35 @@ theorem tetGlobal_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
               (fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) (m + 1)
                 (z - ((m + 1 : ℕ) : ℝ)))
               (GlobalRegularity.tetShiftDeriv f f' (Real.log 2) (m + 1) 0) y := by
-            rw [show y - ((m + 1 : ℕ) : ℝ) = 0 by linarith] at hR0
+            rw [hmy0] at hR0
             exact hR0
           have hFL : ∀ x, y - 1 / 2 ≤ x → x ≤ y →
               GlobalRegularity.tetGlobal f (Real.log 2) x
                 = GlobalRegularity.tetShift f (Real.log 2) m (x - (m : ℝ)) := by
             intro x hx1 hx2
             by_cases hx : x < y
-            · refine GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two hm1 ?_ ?_
-              · have hx3 : (m : ℝ) ≤ x := by linarith
-                exact hx3
-              · have hx3 : x < (m : ℝ) + 1 := by linarith
-                exact hx3
+            · have hx3 : (m : ℝ) ≤ x := by linarith
+              have hx4 : x < (m : ℝ) + 1 := by linarith
+              exact GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two hm1 hx3 hx4
             · have hx3 : x = y := by linarith
               subst hx3
               have hcell : GlobalRegularity.tetGlobal f (Real.log 2) y
                   = GlobalRegularity.tetShift f (Real.log 2) (m + 1)
                     (y - ((m + 1 : ℕ) : ℝ)) := by
-                refine GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two (by omega) ?_ ?_
-                · have hx4 : ((m + 1 : ℕ) : ℝ) ≤ y := by linarith
-                  exact hx4
-                · have hx4 : y < ((m + 1 : ℕ) : ℝ) + 1 := by linarith
-                  exact hx4
+                have h4 : y < ((m + 1 : ℕ) : ℝ) + 1 := by rw [hmc]; linarith
+                exact GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two (by omega) hmc.le h4
               rw [hcell]
-              rw [show y - ((m + 1 : ℕ) : ℝ) = 0 by linarith]
-              rw [show y - (m : ℝ) = 1 by linarith]
+              rw [hmy0]
+              rw [hmy1]
               exact global_tower_glue_C0_two m
           have hFR : ∀ x, y ≤ x → x ≤ y + 1 / 2 →
               GlobalRegularity.tetGlobal f (Real.log 2) x
                 = GlobalRegularity.tetShift f (Real.log 2) (m + 1)
                   (x - ((m + 1 : ℕ) : ℝ)) := by
             intro x hx1 hx2
-            refine GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two (by omega) ?_ ?_
-            · have hx3 : ((m + 1 : ℕ) : ℝ) ≤ x := by linarith
-              exact hx3
-            · have hx3 : x < ((m + 1 : ℕ) : ℝ) + 1 := by linarith
-              exact hx3
+            have hx3 : ((m + 1 : ℕ) : ℝ) ≤ x := by linarith
+            have hx4 : x < ((m + 1 : ℕ) : ℝ) + 1 := by linarith
+            exact GlobalRegularity.tetGlobal_of_cell tower_glue_C0_two (by omega) hx3 hx4
           have hglue := GlobalRegularity.hasDerivAt_piecewise_of_glue_local
             (gL := fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) m (z - (m : ℝ)))
             (gR := fun z : ℝ => GlobalRegularity.tetShift f (Real.log 2) (m + 1)
@@ -380,8 +444,8 @@ theorem tetGlobal_hasDerivAt_two (y : ℝ) (hy : -2 < y) :
           have htarget : GlobalRegularity.tetGlobalDeriv f f' (Real.log 2) y
               = GlobalRegularity.tetShiftDeriv f f' (Real.log 2) (m + 1) 0 := by
             rw [GlobalRegularity.tetGlobalDeriv_of_gt_one hgt1]
-            simp only [hmplus.symm]
-            rw [show y - ((m + 1 : ℕ) : ℝ) = 0 by linarith]
+            rw [hmyfloor]
+            rw [hm]
           exact hglue.congr_deriv htarget.symm
 
 end BaseTwo

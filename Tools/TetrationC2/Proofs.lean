@@ -1398,15 +1398,15 @@ theorem lowerLogExtDeriv_hasDerivAt {f f' f'' : ℝ → ℝ} {L y : ℝ}
   have h2 : ¬ y ≤ 1 := by linarith
   unfold tetGlobal
   rw [ite_eq_right h1, ite_eq_right h2]
-  rfl
 
 /-- The tower piece of height `1`, evaluated at the left endpoint of its
 interval, agrees with the generator at `1`. -/
 theorem tetShift_one_zero {f : ℝ → ℝ} {L : ℝ} (h0 : f 1 = Real.exp (L * f 0)) :
     tetShift f L 1 0 = f 1 := by
-  have h : tetShift f L 1 0 = Real.exp (L * f 0) := by
-    simpa using (tetShift_succ f L 0 0)
-  rw [h, h0]
+  have h1 := tetShift_succ f L 0 0
+  rw [Nat.zero_add] at h1
+  rw [tetShift_zero] at h1
+  rw [h1, h0]
 
 end GlobalRegularity
 
